@@ -1,0 +1,16 @@
+services:
+  spark:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: tmp-lakehouse-spark:dev
+    working_dir: /app
+    volumes:
+      - .:/app                      # your code, live (no rebuild after each edit)
+      - ivy-cache:/root/.ivy2       # Delta jars downloaded once, reused afterwards
+    environment:
+      SPARK_IVY_DIR: /root/.ivy2
+    mem_limit: 4g                   # Docker has ~5.6 GB; leave room for the OS
+
+volumes:
+  ivy-cache:

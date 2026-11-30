@@ -31,6 +31,7 @@ def test_delta_roundtrip(spark, tmp_path):
     assert v0.count() == 3
 
     # 6. Show the transaction log: one JSON file per version
-    log_files = sorted(f for f in os.listdir(os.path.join(path, "_delta_log")) if f.endswith(".json"))
+    log_dir = os.path.join(path, "_delta_log")
+    log_files = sorted(f for f in os.listdir(log_dir) if f.endswith(".json"))
     print("\n_delta_log:", log_files)
     assert log_files == ["00000000000000000000.json", "00000000000000000001.json"]

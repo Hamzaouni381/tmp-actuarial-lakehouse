@@ -36,7 +36,7 @@ Données : `insured`, `policies`, `premiums`, `claims`, `mortality_table`.
 | Phase | Contenu | Livrable |
 |---|---|---|
 | 0. Fondations ✅ | Git, uv, Docker, premier test Delta, permissions + hooks Claude Code, CLAUDE.md | `pytest` vert dans Docker |
-| 1. Données synthétiques | Modèle de données, seed, ~2 % de défauts injectés, table de mortalité officielle | 5 CSV + tests d'invariants |
+| 1. Données synthétiques ✅ | Générateur PySpark (hasard par hash, broadcast join, window), seed, ~2 % de défauts + manifeste, table INSEE DEC6 2023-2025 | 5 CSV + tests d'invariants |
 | 2. SAS legacy | DATA step, PROC SQL, MERGE, RETAIN, PROC TRANSPOSE ; 4 programmes exécutés sur ODA | Programmes + sorties de référence + `docs/sas_logic.md` |
 | 3. Migration PySpark | Medallion, window functions, pivot, Delta MERGE ; au moins une table gold en **Spark SQL** ; skill `/migrate-sas` | Pipeline local + tests unitaires |
 | 4. Non-régression | datacompy, tolérances, dates SAS (jours depuis 1960) | Rapport d'écarts : 0 écart inexpliqué |

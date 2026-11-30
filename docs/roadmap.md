@@ -1,0 +1,53 @@
+# Feuille de route : TMP Actuarial Lakehouse
+
+## Le besoin
+Un assureur calcule ses indicateurs actuariels « Temporaire Décès » (inventaire à date d'arrêté, capitaux sous risque, cotisations, sinistres, S/P, exposition, ratio A/E) avec des programmes **SAS** : licences coûteuses, un seul serveur, peu de tests.
+Objectif : **migrer vers PySpark/Delta sur Databricks** avec des résultats **identiques**, prouvés par des tests de non-régression SAS vs Spark.
+
+## Décisions
+| Sujet | Choix | Raison |
+|---|---|---|
+| Cloud | Databricks Free Edition (serverless) | Le vrai produit, gratuit |
+| Dev local | PySpark 4.1 + Delta 4.1 dans Docker (Java 17, Python 3.12) | Parité avec le serverless Databricks ; Java 19 de l'hôte incompatible |
+| SAS legacy | SAS OnDemand for Academics | Exécuter du vrai SAS pour avoir des sorties de référence (plan B : sorties attendues en pandas) |
+| Données | Générateur Python avec seed fixe + table de mortalité officielle téléchargée | Volume contrôlable, défauts de qualité injectés, aucun chiffre inventé |
+| Dépendances | uv + uv.lock | Reproductibilité |
+| Tests | pytest + chispa, datacompy pour la réconciliation | Standards |
+| Déploiement | Databricks Asset Bundles | Jobs as code |
+| CI | GitHub Actions | Gratuit, standard |
+| Hors v1 | Airflow, dbt, Kafka, Azure ADLS | Hors sujet pour la v1 |
+
+## Architecture
+```
+Générateur ──CSV──► data/raw ──┬──► SAS (ODA) ──► sas_legacy/outputs (référence)
+                               ▼
+                 BRONZE (brut + métadonnées d'ingestion)
+                               ▼
+                 SILVER (typage, dédoublonnage, qualité, quarantaine)
+                               ▼
+                 GOLD (inventaire, capitaux sous risque, S/P, exposition, A/E)
+                               ▼
+                 NON-RÉGRESSION : gold vs sorties SAS → rapport d'écarts
+Orchestration : Databricks Job (bronze ∥ → silver → gold ∥ → contrôle)
+```
+Données : `insured`, `policies`, `premiums`, `claims`, `mortality_table`.
+
+## Phases
+| Phase | Contenu | Livrable |
+|---|---|---|
+| 0. Fondations ✅ | Git, uv, Docker, premier test Delta, permissions + hooks Claude Code, CLAUDE.md | `pytest` vert dans Docker |
+| 1. Données synthétiques | Modèle de données, seed, ~2 % de défauts injectés, table de mortalité officielle | 5 CSV + tests d'invariants |
+| 2. SAS legacy | DATA step, PROC SQL, MERGE, RETAIN, PROC TRANSPOSE ; 4 programmes exécutés sur ODA | Programmes + sorties de référence + `docs/sas_logic.md` |
+| 3. Migration PySpark | Medallion, window functions, pivot, Delta MERGE ; au moins une table gold en **Spark SQL** ; skill `/migrate-sas` | Pipeline local + tests unitaires |
+| 4. Non-régression | datacompy, tolérances, dates SAS (jours depuis 1960) | Rapport d'écarts : 0 écart inexpliqué |
+| 5. Databricks | Unity Catalog, Volumes, Asset Bundle, Job multi-tâches ; exercice worktree | Job déployé et exécuté |
+| 6. Vitrine | CI, README bilingue, ADRs, ligne de CV | Repo public prêt |
+
+## Règles de travail
+- Une phase à la fois, chacune commence en mode Plan.
+- Développement assisté par Claude Code (plan mode, hooks, revue de code).
+- `/clear` entre les tâches sans lien ; commit à chaque étape verte ; `/code-review` en fin de phase.
+- SQL : 20 min/jour d'exercices en parallèle (compétence n°1 en entretien).
+
+## Points ouverts
+- Le hook PreToolUse affiche un avertissement Python (« Could not find platform independent libraries »). Il fonctionne quand même ; à corriger.

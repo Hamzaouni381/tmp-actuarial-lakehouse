@@ -12,9 +12,8 @@ Two traps when translating SAS to Spark:
 
 from pyspark.sql import Column
 from pyspark.sql import functions as F
-from pyspark.sql.types import DecimalType
 
-AMOUNT = DecimalType(14, 2)  # exact cents, up to 999 billion: never a double for money
+from tmp_lakehouse.common.schemas import AMOUNT
 
 
 def clean_str(c: Column) -> Column:

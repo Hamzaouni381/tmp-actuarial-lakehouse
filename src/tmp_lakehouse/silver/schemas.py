@@ -1,22 +1,11 @@
 """Target schemas of the silver tables: the explicit contract that gold relies on."""
 
-from pyspark.sql import DataFrame
-from pyspark.sql import functions as F
-from pyspark.sql.types import (
-    DateType,
-    IntegerType,
-    LongType,
-    StringType,
-    StructField,
-    StructType,
-)
+from pyspark.sql.types import DateType, IntegerType, LongType, StringType
 
-from tmp_lakehouse.common.schemas import MORTALITY_SCHEMA
-from tmp_lakehouse.silver.parsing import AMOUNT
+from tmp_lakehouse.common.schemas import AMOUNT, MORTALITY_SCHEMA, conform
+from tmp_lakehouse.common.schemas import struct as _schema
 
-
-def _schema(*fields: tuple[str, object]) -> StructType:
-    return StructType([StructField(name, dtype, nullable=True) for name, dtype in fields])
+__all__ = ["conform"]  # re-exported: silver code calls schemas.conform
 
 
 STR, DATE, INT, LONG = StringType(), DateType(), IntegerType(), LongType()
@@ -46,8 +35,3 @@ REJETS = _schema(
 CONTROLE_VOLUMES = _schema(
     ("table", STR), ("nb_lus", LONG), ("nb_rejetes", LONG), ("nb_retenus", LONG), ("ecart", LONG)
 )  # fmt: skip
-
-
-def conform(df: DataFrame, schema: StructType) -> DataFrame:
-    """Keep exactly the schema's columns, in its order, with its types."""
-    return df.select([F.col(f.name).cast(f.dataType).alias(f.name) for f in schema.fields])

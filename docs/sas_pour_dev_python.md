@@ -27,7 +27,7 @@ Une **table** SAS (*dataset*) correspond à un DataFrame. Une **librairie** (`li
 | `merge a(in=x) b(in=y); by id; if x and y;` | `a.join(b, "id", "inner")` | les 2 tables doivent être **triées** par `id` |
 | `... if x;` (après le merge) | `a.join(b, "id", "left")` | `in=` indique de quelle table vient la ligne |
 | `proc sort; by id; run;` | `.orderBy("id")` | |
-| `proc sort nodupkey; by id; run;` | `.dropDuplicates(["id"])` | |
+| `proc sort nodupkey; by id; run;` | `row_number()` sur `partitionBy("id").orderBy(ordre du fichier)`, garder 1 | `.dropDuplicates(["id"])` garde une ligne **au hasard** et ne liste pas les rejets |
 | `proc sql; ... quit;` | `spark.sql("...")` | SQL presque standard |
 | `calculated x` (dans PROC SQL) | réutiliser une colonne du même SELECT | spécifique à SAS |
 | `retain total;` + `first.groupe` | `F.sum(...).over(Window...)` | somme cumulée |

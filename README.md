@@ -4,7 +4,7 @@ Migration of a legacy **SAS** actuarial pipeline (Temporary Death insurance) to 
 
 > 🇫🇷 Migration d'une chaîne actuarielle SAS (assurance Temporaire Décès) vers PySpark + Delta Lake sur Databricks, validée par des tests de non-régression contre de vraies sorties SAS.
 
-**Status:** Phase 1 (synthetic data) done. See [docs/roadmap.md](docs/roadmap.md).
+**Status:** Phase 2 (legacy SAS reference run) done. See [docs/roadmap.md](docs/roadmap.md).
 
 ## Quick start
 Requirements: Docker Desktop, [uv](https://docs.astral.sh/uv/).

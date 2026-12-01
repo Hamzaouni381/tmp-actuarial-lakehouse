@@ -1,0 +1,3709 @@
+NOTE: PROCEDURE PRINTTO a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              282.37k
+      OS Memory           19616.00k
+      Timestamp           01/12/2026 08:35:23 PM
+      Step Count                        24  Switch Count  0
+      Page Faults                       0
+      Page Reclaims                     25
+      Page Swaps                        0
+      Voluntary Context Switches        7
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           0
+      
+
+93         
+94         %include "&root/programs/00_setup.sas";
+NOTE: Library TMP was created.
+NOTE: Libref TMP was successfully assigned as follows: 
+      Engine:        V9 
+      Physical Name: /home/<oda_user>/tmp_lakehouse/sasdata
+NOTE: Library _OUT was created.
+NOTE: Libref _OUT was successfully assigned as follows: 
+      Engine:        V9 
+                                                          Le Système SAS
+
+      Physical Name: /home/<oda_user>/tmp_lakehouse/outputs
+NOTE: Libref _OUT has been deassigned.
+NOTE: Format AGEBD has been output.
+
+NOTE: PROCEDURE FORMAT a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.00 seconds
+      memory              154.15k
+      OS Memory           19616.00k
+      Timestamp           01/12/2026 08:35:23 PM
+      Step Count                        25  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     41
+      Page Swaps                        0
+      Voluntary Context Switches        13
+      Involuntary Context Switches      1
+      Block Input Operations            0
+      Block Output Operations           56
+      
+
+170        %include "&root/programs/01_import_qualite.sas";
+
+NOTE: The infile F_INS is:
+      Filename=/home/<oda_user>/tmp_lakehouse/raw.zip,
+      Member Name=insured.csv,Size=280736,
+      Compressed Size=71785,CRC-32=BF83239C,
+      Date/Time=11-30-2026 22:52:14
+
+NOTE: 10033 records were read from the infile F_INS.
+      The minimum record length was 17.
+      The maximum record length was 30.
+NOTE: The data set WORK.STG_INSURED has 10033 observations and 5 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.02 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.01 seconds
+      memory              1619.00k
+      OS Memory           22180.00k
+      Timestamp           01/12/2026 08:35:23 PM
+      Step Count                        26  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     1255
+      Page Swaps                        0
+      Voluntary Context Switches        30
+      Involuntary Context Switches      0
+      Block Input Operations            4024
+      Block Output Operations           1800
+      
+
+MPRINT(PARSE_DATE):   if index(raw_birth_date, '/') > 0 then birth_date = input(strip(raw_birth_date), ?? ddmmyy10.);
+MPRINT(PARSE_DATE):   else birth_date = input(strip(raw_birth_date), ?? yymmdd10.);
+MPRINT(PARSE_DATE):   format birth_date yymmdd10.;
+
+NOTE: There were 10033 observations read from the data set WORK.STG_INSURED.
+NOTE: The data set WORK.OK_INSURED has 9961 observations and 5 variables.
+NOTE: The data set WORK.REJ_ROW_INSURED has 72 observations and 3 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+                                                          Le Système SAS
+
+      real time           0.00 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.00 seconds
+      memory              2511.59k
+      OS Memory           23340.00k
+      Timestamp           01/12/2026 08:35:23 PM
+      Step Count                        27  Switch Count  4
+      Page Faults                       0
+      Page Reclaims                     344
+      Page Swaps                        0
+      Voluntary Context Switches        21
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           1560
+      
+
+MPRINT(DEDUP):   proc sort data=ok_insured out=dedup_insured nodupkey dupout=dup_insured;
+MPRINT(DEDUP):   by insured_id;
+MPRINT(DEDUP):   run;
+
+NOTE: There were 9961 observations read from the data set WORK.OK_INSURED.
+NOTE: 33 observations with duplicate key values were deleted.
+NOTE: The data set WORK.DEDUP_INSURED has 9928 observations and 5 variables.
+NOTE: The data set WORK.DUP_INSURED has 33 observations and 5 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.01 seconds
+      memory              4079.28k
+      OS Memory           25408.00k
+      Timestamp           01/12/2026 08:35:23 PM
+      Step Count                        28  Switch Count  4
+      Page Faults                       0
+      Page Reclaims                     534
+      Page Swaps                        0
+      Voluntary Context Switches        20
+      Involuntary Context Switches      1
+      Block Input Operations            0
+      Block Output Operations           1560
+      
+
+MPRINT(DEDUP):   data rej_dup_insured(keep=table row_id reason);
+MPRINT(DEDUP):   set dup_insured;
+MPRINT(DEDUP):   length table $10 row_id $20 reason $30;
+MPRINT(DEDUP):   table = "insured";
+MPRINT(DEDUP):   row_id = insured_id;
+MPRINT(DEDUP):   reason = 'DUPLICATE';
+MPRINT(DEDUP):   run;
+
+NOTE: There were 33 observations read from the data set WORK.DUP_INSURED.
+NOTE: The data set WORK.REJ_DUP_INSURED has 33 observations and 3 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              800.89k
+      OS Memory           22440.00k
+      Timestamp           01/12/2026 08:35:23 PM
+                                                          Le Système SAS
+
+      Step Count                        29  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     114
+      Page Swaps                        0
+      Voluntary Context Switches        11
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           272
+      
+
+MPRINT(RAW_IDS):   data ids_insured(keep=insured_id);
+MPRINT(RAW_IDS):   set stg_insured;
+MPRINT(RAW_IDS):   length insured_id $20;
+MPRINT(RAW_IDS):   insured_id = strip(raw_insured_id);
+MPRINT(RAW_IDS):   run;
+
+NOTE: There were 10033 observations read from the data set WORK.STG_INSURED.
+NOTE: The data set WORK.IDS_INSURED has 10033 observations and 1 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              1690.95k
+      OS Memory           23080.00k
+      Timestamp           01/12/2026 08:35:23 PM
+      Step Count                        30  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     242
+      Page Swaps                        0
+      Voluntary Context Switches        11
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           520
+      
+
+MPRINT(RAW_IDS):   proc sort data=ids_insured nodupkey;
+MPRINT(RAW_IDS):   by insured_id;
+MPRINT(RAW_IDS):   run;
+
+NOTE: There were 10033 observations read from the data set WORK.IDS_INSURED.
+NOTE: 33 observations with duplicate key values were deleted.
+NOTE: The data set WORK.IDS_INSURED has 10000 observations and 1 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.00 seconds
+      memory              2097.21k
+      OS Memory           23476.00k
+      Timestamp           01/12/2026 08:35:23 PM
+      Step Count                        31  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     195
+      Page Swaps                        0
+      Voluntary Context Switches        11
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           520
+      
+                                                          Le Système SAS
+
+
+
+NOTE: The infile F_POL is:
+      Filename=/home/<oda_user>/tmp_lakehouse/raw.zip,
+      Member Name=policies.csv,Size=902980,
+      Compressed Size=238443,CRC-32=DBB5A48E,
+      Date/Time=11-30-2026 22:52:18
+
+NOTE: 11225 records were read from the infile F_POL.
+      The minimum record length was 73.
+      The maximum record length was 90.
+NOTE: The data set WORK.STG_POLICIES has 11225 observations and 11 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.02 seconds
+      user cpu time       0.02 seconds
+      system cpu time     0.01 seconds
+      memory              2059.93k
+      OS Memory           22948.00k
+      Timestamp           01/12/2026 08:35:23 PM
+      Step Count                        32  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     1020
+      Page Swaps                        0
+      Voluntary Context Switches        20
+      Involuntary Context Switches      1
+      Block Input Operations            0
+      Block Output Operations           5640
+      
+
+MPRINT(PARSE_DATE):   if index(raw_issue_date, '/') > 0 then issue_date = input(strip(raw_issue_date), ?? ddmmyy10.);
+MPRINT(PARSE_DATE):   else issue_date = input(strip(raw_issue_date), ?? yymmdd10.);
+MPRINT(PARSE_DATE):   format issue_date yymmdd10.;
+MPRINT(PARSE_DATE):   if index(raw_end_date, '/') > 0 then end_date = input(strip(raw_end_date), ?? ddmmyy10.);
+MPRINT(PARSE_DATE):   else end_date = input(strip(raw_end_date), ?? yymmdd10.);
+MPRINT(PARSE_DATE):   format end_date yymmdd10.;
+MPRINT(PARSE_DATE):   if index(raw_lapse_date, '/') > 0 then lapse_date = input(strip(raw_lapse_date), ?? ddmmyy10.);
+MPRINT(PARSE_DATE):   else lapse_date = input(strip(raw_lapse_date), ?? yymmdd10.);
+MPRINT(PARSE_DATE):   format lapse_date yymmdd10.;
+MPRINT(PARSE_NUM):   sum_assured = input(translate(strip(raw_sum_assured), '.', ','), ?? best32.);
+MPRINT(PARSE_NUM):   annual_premium = input(translate(strip(raw_annual_premium), '.', ','), ?? best32.);
+
+NOTE: There were 11225 observations read from the data set WORK.STG_POLICIES.
+NOTE: The data set WORK.OK_POLICIES has 11190 observations and 11 variables.
+NOTE: The data set WORK.REJ_ROW_POLICIES has 35 observations and 3 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.01 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.00 seconds
+      memory              3839.21k
+      OS Memory           25260.00k
+      Timestamp           01/12/2026 08:35:23 PM
+      Step Count                        33  Switch Count  4
+      Page Faults                       0
+      Page Reclaims                     549
+      Page Swaps                        0
+      Voluntary Context Switches        19
+      Involuntary Context Switches      0
+      Block Input Operations            0
+                                                          Le Système SAS
+
+      Block Output Operations           3088
+      
+
+MPRINT(DEDUP):   proc sort data=ok_policies out=dedup_policies nodupkey dupout=dup_policies;
+MPRINT(DEDUP):   by policy_id;
+MPRINT(DEDUP):   run;
+
+NOTE: There were 11190 observations read from the data set WORK.OK_POLICIES.
+NOTE: 45 observations with duplicate key values were deleted.
+NOTE: The data set WORK.DEDUP_POLICIES has 11145 observations and 11 variables.
+NOTE: The data set WORK.DUP_POLICIES has 45 observations and 11 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.01 seconds
+      memory              4871.39k
+      OS Memory           26048.00k
+      Timestamp           01/12/2026 08:35:23 PM
+      Step Count                        34  Switch Count  4
+      Page Faults                       0
+      Page Reclaims                     861
+      Page Swaps                        0
+      Voluntary Context Switches        20
+      Involuntary Context Switches      1
+      Block Input Operations            0
+      Block Output Operations           3096
+      
+
+MPRINT(DEDUP):   data rej_dup_policies(keep=table row_id reason);
+MPRINT(DEDUP):   set dup_policies;
+MPRINT(DEDUP):   length table $10 row_id $20 reason $30;
+MPRINT(DEDUP):   table = "policies";
+MPRINT(DEDUP):   row_id = policy_id;
+MPRINT(DEDUP):   reason = 'DUPLICATE';
+MPRINT(DEDUP):   run;
+
+NOTE: There were 45 observations read from the data set WORK.DUP_POLICIES.
+NOTE: The data set WORK.REJ_DUP_POLICIES has 45 observations and 3 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              806.10k
+      OS Memory           22696.00k
+      Timestamp           01/12/2026 08:35:23 PM
+      Step Count                        35  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     112
+      Page Swaps                        0
+      Voluntary Context Switches        11
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           264
+      
+
+MPRINT(RAW_IDS):   data ids_policies(keep=policy_id);
+MPRINT(RAW_IDS):   set stg_policies;
+MPRINT(RAW_IDS):   length policy_id $20;
+                                                          Le Système SAS
+
+MPRINT(RAW_IDS):   policy_id = strip(raw_policy_id);
+MPRINT(RAW_IDS):   run;
+
+NOTE: There were 11225 observations read from the data set WORK.STG_POLICIES.
+NOTE: The data set WORK.IDS_POLICIES has 11225 observations and 1 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              2256.21k
+      OS Memory           23464.00k
+      Timestamp           01/12/2026 08:35:23 PM
+      Step Count                        36  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     274
+      Page Swaps                        0
+      Voluntary Context Switches        11
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           520
+      
+
+MPRINT(RAW_IDS):   proc sort data=ids_policies nodupkey;
+MPRINT(RAW_IDS):   by policy_id;
+MPRINT(RAW_IDS):   run;
+
+NOTE: There were 11225 observations read from the data set WORK.IDS_POLICIES.
+NOTE: 45 observations with duplicate key values were deleted.
+NOTE: The data set WORK.IDS_POLICIES has 11180 observations and 1 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              2097.21k
+      OS Memory           23732.00k
+      Timestamp           01/12/2026 08:35:23 PM
+      Step Count                        37  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     187
+      Page Swaps                        0
+      Voluntary Context Switches        11
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           528
+      
+
+MPRINT(REF_CHECK):   proc sort data=dedup_policies;
+MPRINT(REF_CHECK):   by insured_id;
+MPRINT(REF_CHECK):   run;
+
+NOTE: There were 11145 observations read from the data set WORK.DEDUP_POLICIES.
+NOTE: The data set WORK.DEDUP_POLICIES has 11145 observations and 11 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              4318.34k
+      OS Memory           25528.00k
+                                                          Le Système SAS
+
+      Timestamp           01/12/2026 08:35:23 PM
+      Step Count                        38  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     762
+      Page Swaps                        0
+      Voluntary Context Switches        11
+      Involuntary Context Switches      1
+      Block Input Operations            0
+      Block Output Operations           2824
+      
+
+MPRINT(REF_CHECK):   data okref_policies(drop=table row_id reason) rej_ref_policies(keep=table row_id reason);
+MPRINT(REF_CHECK):   merge dedup_policies(in=in_child) ids_insured(in=in_raw keep=insured_id) dedup_insured(in=in_ok 
+keep=insured_id);
+MPRINT(REF_CHECK):   by insured_id;
+MPRINT(REF_CHECK):   if in_child;
+MPRINT(REF_CHECK):   length table $10 row_id $20 reason $30;
+MPRINT(REF_CHECK):   table = "policies";
+MPRINT(REF_CHECK):   row_id = policy_id;
+MPRINT(REF_CHECK):   if not in_raw then reason = "ORPHAN_INSURED";
+MPRINT(REF_CHECK):   else if not in_ok then reason = 'REJECTED_PARENT';
+MPRINT(REF_CHECK):   if missing(reason) then output okref_policies;
+MPRINT(REF_CHECK):   else output rej_ref_policies;
+MPRINT(REF_CHECK):   run;
+
+NOTE: There were 11145 observations read from the data set WORK.DEDUP_POLICIES.
+NOTE: There were 10000 observations read from the data set WORK.IDS_INSURED.
+NOTE: There were 9928 observations read from the data set WORK.DEDUP_INSURED.
+NOTE: The data set WORK.OKREF_POLICIES has 11033 observations and 11 variables.
+NOTE: The data set WORK.REJ_REF_POLICIES has 112 observations and 3 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.01 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.01 seconds
+      memory              5182.32k
+      OS Memory           26676.00k
+      Timestamp           01/12/2026 08:35:23 PM
+      Step Count                        39  Switch Count  4
+      Page Faults                       0
+      Page Reclaims                     841
+      Page Swaps                        0
+      Voluntary Context Switches        19
+      Involuntary Context Switches      2
+      Block Input Operations            0
+      Block Output Operations           3088
+      
+
+
+NOTE: There were 11033 observations read from the data set WORK.OKREF_POLICIES.
+NOTE: The data set WORK.FINAL_POLICIES has 11033 observations and 11 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              4581.87k
+      OS Memory           25788.00k
+      Timestamp           01/12/2026 08:35:23 PM
+      Step Count                        40  Switch Count  2
+                                                          Le Système SAS
+
+      Page Faults                       0
+      Page Reclaims                     784
+      Page Swaps                        0
+      Voluntary Context Switches        11
+      Involuntary Context Switches      2
+      Block Input Operations            0
+      Block Output Operations           2832
+      
+
+
+NOTE: The infile F_PRE is:
+      Filename=/home/<oda_user>/tmp_lakehouse/raw.zip,
+      Member Name=premiums.csv,Size=24705857,
+      Compressed Size=3620043,CRC-32=F03D7D93,
+      Date/Time=11-30-2026 22:52:22
+
+NOTE: 434364 records were read from the infile F_PRE.
+      The minimum record length was 43.
+      The maximum record length was 60.
+NOTE: The data set WORK.STG_PREMIUMS has 434364 observations and 6 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.33 seconds
+      user cpu time       0.29 seconds
+      system cpu time     0.04 seconds
+      memory              2054.35k
+      OS Memory           22948.00k
+      Timestamp           01/12/2026 08:35:23 PM
+      Step Count                        41  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     221
+      Page Swaps                        0
+      Voluntary Context Switches        23
+      Involuntary Context Switches      3
+      Block Input Operations            3664
+      Block Output Operations           144648
+      
+
+MPRINT(PARSE_DATE):   if index(raw_due_date, '/') > 0 then due_date = input(strip(raw_due_date), ?? ddmmyy10.);
+MPRINT(PARSE_DATE):   else due_date = input(strip(raw_due_date), ?? yymmdd10.);
+MPRINT(PARSE_DATE):   format due_date yymmdd10.;
+MPRINT(PARSE_DATE):   if index(raw_paid_date, '/') > 0 then paid_date = input(strip(raw_paid_date), ?? ddmmyy10.);
+MPRINT(PARSE_DATE):   else paid_date = input(strip(raw_paid_date), ?? yymmdd10.);
+MPRINT(PARSE_DATE):   format paid_date yymmdd10.;
+MPRINT(PARSE_NUM):   amount = input(translate(strip(raw_amount), '.', ','), ?? best32.);
+
+NOTE: There were 434364 observations read from the data set WORK.STG_PREMIUMS.
+NOTE: The data set WORK.OK_PREMIUMS has 432619 observations and 6 variables.
+NOTE: The data set WORK.REJ_ROW_PREMIUMS has 1745 observations and 3 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.28 seconds
+      user cpu time       0.25 seconds
+      system cpu time     0.04 seconds
+      memory              3802.17k
+      OS Memory           25260.00k
+      Timestamp           01/12/2026 08:35:23 PM
+      Step Count                        42  Switch Count  4
+      Page Faults                       0
+      Page Reclaims                     527
+                                                          Le Système SAS
+
+      Page Swaps                        0
+      Voluntary Context Switches        22
+      Involuntary Context Switches      1
+      Block Input Operations            0
+      Block Output Operations           75024
+      
+
+MPRINT(DEDUP):   proc sort data=ok_premiums out=dedup_premiums nodupkey dupout=dup_premiums;
+MPRINT(DEDUP):   by premium_id;
+MPRINT(DEDUP):   run;
+
+NOTE: There were 432619 observations read from the data set WORK.OK_PREMIUMS.
+NOTE: 1749 observations with duplicate key values were deleted.
+NOTE: The data set WORK.DEDUP_PREMIUMS has 430870 observations and 6 variables.
+NOTE: The data set WORK.DUP_PREMIUMS has 1749 observations and 6 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.07 seconds
+      user cpu time       0.11 seconds
+      system cpu time     0.04 seconds
+      memory              66542.60k
+      OS Memory           88236.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        43  Switch Count  4
+      Page Faults                       0
+      Page Reclaims                     8908
+      Page Swaps                        0
+      Voluntary Context Switches        1181
+      Involuntary Context Switches      2
+      Block Input Operations            0
+      Block Output Operations           74776
+      
+
+MPRINT(DEDUP):   data rej_dup_premiums(keep=table row_id reason);
+MPRINT(DEDUP):   set dup_premiums;
+MPRINT(DEDUP):   length table $10 row_id $20 reason $30;
+MPRINT(DEDUP):   table = "premiums";
+MPRINT(DEDUP):   row_id = premium_id;
+MPRINT(DEDUP):   reason = 'DUPLICATE';
+MPRINT(DEDUP):   run;
+
+NOTE: There were 1749 observations read from the data set WORK.DUP_PREMIUMS.
+NOTE: The data set WORK.REJ_DUP_PREMIUMS has 1749 observations and 3 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.01 seconds
+      memory              947.54k
+      OS Memory           24232.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        44  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     87
+      Page Swaps                        0
+      Voluntary Context Switches        10
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           264
+      
+                                                          Le Système SAS
+
+
+MPRINT(REF_CHECK):   proc sort data=dedup_premiums;
+MPRINT(REF_CHECK):   by policy_id;
+MPRINT(REF_CHECK):   run;
+
+NOTE: There were 430870 observations read from the data set WORK.DEDUP_PREMIUMS.
+NOTE: The data set WORK.DEDUP_PREMIUMS has 430870 observations and 6 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.08 seconds
+      user cpu time       0.11 seconds
+      system cpu time     0.06 seconds
+      memory              66195.64k
+      OS Memory           88232.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        45  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     7642
+      Page Swaps                        0
+      Voluntary Context Switches        2205
+      Involuntary Context Switches      2
+      Block Input Operations            0
+      Block Output Operations           74248
+      
+
+MPRINT(REF_CHECK):   data okref_premiums(drop=table row_id reason) rej_ref_premiums(keep=table row_id reason);
+MPRINT(REF_CHECK):   merge dedup_premiums(in=in_child) ids_policies(in=in_raw keep=policy_id) final_policies(in=in_ok 
+keep=policy_id);
+MPRINT(REF_CHECK):   by policy_id;
+MPRINT(REF_CHECK):   if in_child;
+MPRINT(REF_CHECK):   length table $10 row_id $20 reason $30;
+MPRINT(REF_CHECK):   table = "premiums";
+MPRINT(REF_CHECK):   row_id = premium_id;
+MPRINT(REF_CHECK):   if not in_raw then reason = "ORPHAN_POLICY";
+MPRINT(REF_CHECK):   else if not in_ok then reason = 'REJECTED_PARENT';
+MPRINT(REF_CHECK):   if missing(reason) then output okref_premiums;
+MPRINT(REF_CHECK):   else output rej_ref_premiums;
+MPRINT(REF_CHECK):   run;
+
+NOTE: There were 430870 observations read from the data set WORK.DEDUP_PREMIUMS.
+NOTE: There were 11180 observations read from the data set WORK.IDS_POLICIES.
+NOTE: There were 11033 observations read from the data set WORK.FINAL_POLICIES.
+NOTE: The data set WORK.OKREF_PREMIUMS has 423602 observations and 6 variables.
+NOTE: The data set WORK.REJ_REF_PREMIUMS has 7268 observations and 3 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.10 seconds
+      user cpu time       0.08 seconds
+      system cpu time     0.03 seconds
+      memory              6422.32k
+      OS Memory           30388.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        46  Switch Count  4
+      Page Faults                       0
+      Page Reclaims                     1114
+      Page Swaps                        0
+      Voluntary Context Switches        20
+      Involuntary Context Switches      3
+      Block Input Operations            0
+      Block Output Operations           74264
+                                                          Le Système SAS
+
+      
+
+
+NOTE: The infile F_CLM is:
+      Filename=/home/<oda_user>/tmp_lakehouse/raw.zip,
+      Member Name=claims.csv,Size=10092,
+      Compressed Size=2907,CRC-32=5185E442,
+      Date/Time=11-30-2026 22:52:24
+
+NOTE: 148 records were read from the infile F_CLM.
+      The minimum record length was 59.
+      The maximum record length was 68.
+NOTE: The data set WORK.STG_CLAIMS has 148 observations and 7 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              815.43k
+      OS Memory           24228.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        47  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     159
+      Page Swaps                        0
+      Voluntary Context Switches        21
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           264
+      
+
+MPRINT(PARSE_DATE):   if index(raw_death_date, '/') > 0 then death_date = input(strip(raw_death_date), ?? ddmmyy10.);
+MPRINT(PARSE_DATE):   else death_date = input(strip(raw_death_date), ?? yymmdd10.);
+MPRINT(PARSE_DATE):   format death_date yymmdd10.;
+MPRINT(PARSE_DATE):   if index(raw_notification_date, '/') > 0 then notification_date = input(strip(raw_notification_date), ?? 
+ddmmyy10.);
+MPRINT(PARSE_DATE):   else notification_date = input(strip(raw_notification_date), ?? yymmdd10.);
+MPRINT(PARSE_DATE):   format notification_date yymmdd10.;
+MPRINT(PARSE_DATE):   if index(raw_settlement_date, '/') > 0 then settlement_date = input(strip(raw_settlement_date), ?? ddmmyy10.);
+MPRINT(PARSE_DATE):   else settlement_date = input(strip(raw_settlement_date), ?? yymmdd10.);
+MPRINT(PARSE_DATE):   format settlement_date yymmdd10.;
+MPRINT(PARSE_NUM):   claim_amount = input(translate(strip(raw_claim_amount), '.', ','), ?? best32.);
+
+NOTE: There were 148 observations read from the data set WORK.STG_CLAIMS.
+NOTE: The data set WORK.OK_CLAIMS has 148 observations and 7 variables.
+NOTE: The data set WORK.REJ_ROW_CLAIMS has 0 observations and 3 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.00 seconds
+      memory              1210.32k
+      OS Memory           24748.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        48  Switch Count  4
+      Page Faults                       0
+      Page Reclaims                     174
+      Page Swaps                        0
+      Voluntary Context Switches        19
+      Involuntary Context Switches      1
+                                                          Le Système SAS
+
+      Block Input Operations            0
+      Block Output Operations           528
+      
+
+MPRINT(DEDUP):   proc sort data=ok_claims out=dedup_claims nodupkey dupout=dup_claims;
+MPRINT(DEDUP):   by claim_id;
+MPRINT(DEDUP):   run;
+
+NOTE: There were 148 observations read from the data set WORK.OK_CLAIMS.
+NOTE: 1 observations with duplicate key values were deleted.
+NOTE: The data set WORK.DEDUP_CLAIMS has 147 observations and 7 variables.
+NOTE: The data set WORK.DUP_CLAIMS has 1 observations and 7 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              1324.68k
+      OS Memory           25008.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        49  Switch Count  4
+      Page Faults                       0
+      Page Reclaims                     208
+      Page Swaps                        0
+      Voluntary Context Switches        20
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           536
+      
+
+MPRINT(DEDUP):   data rej_dup_claims(keep=table row_id reason);
+MPRINT(DEDUP):   set dup_claims;
+MPRINT(DEDUP):   length table $10 row_id $20 reason $30;
+MPRINT(DEDUP):   table = "claims";
+MPRINT(DEDUP):   row_id = claim_id;
+MPRINT(DEDUP):   reason = 'DUPLICATE';
+MPRINT(DEDUP):   run;
+
+NOTE: There were 1 observations read from the data set WORK.DUP_CLAIMS.
+NOTE: The data set WORK.REJ_DUP_CLAIMS has 1 observations and 3 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              804.28k
+      OS Memory           24488.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        50  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     112
+      Page Swaps                        0
+      Voluntary Context Switches        12
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           264
+      
+
+MPRINT(REF_CHECK):   proc sort data=dedup_claims;
+MPRINT(REF_CHECK):   by policy_id;
+                                                          Le Système SAS
+
+MPRINT(REF_CHECK):   run;
+
+NOTE: There were 147 observations read from the data set WORK.DEDUP_CLAIMS.
+NOTE: The data set WORK.DEDUP_CLAIMS has 147 observations and 7 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              777.67k
+      OS Memory           24488.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        51  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     110
+      Page Swaps                        0
+      Voluntary Context Switches        12
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           264
+      
+
+MPRINT(REF_CHECK):   data okref_claims(drop=table row_id reason) rej_ref_claims(keep=table row_id reason);
+MPRINT(REF_CHECK):   merge dedup_claims(in=in_child) ids_policies(in=in_raw keep=policy_id) final_policies(in=in_ok keep=policy_id);
+MPRINT(REF_CHECK):   by policy_id;
+MPRINT(REF_CHECK):   if in_child;
+MPRINT(REF_CHECK):   length table $10 row_id $20 reason $30;
+MPRINT(REF_CHECK):   table = "claims";
+MPRINT(REF_CHECK):   row_id = claim_id;
+MPRINT(REF_CHECK):   if not in_raw then reason = "ORPHAN_POLICY";
+MPRINT(REF_CHECK):   else if not in_ok then reason = 'REJECTED_PARENT';
+MPRINT(REF_CHECK):   if missing(reason) then output okref_claims;
+MPRINT(REF_CHECK):   else output rej_ref_claims;
+MPRINT(REF_CHECK):   run;
+
+NOTE: There were 147 observations read from the data set WORK.DEDUP_CLAIMS.
+NOTE: There were 11180 observations read from the data set WORK.IDS_POLICIES.
+NOTE: There were 11033 observations read from the data set WORK.FINAL_POLICIES.
+NOTE: The data set WORK.OKREF_CLAIMS has 143 observations and 7 variables.
+NOTE: The data set WORK.REJ_REF_CLAIMS has 4 observations and 3 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.01 seconds
+      memory              3387.25k
+      OS Memory           26036.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        52  Switch Count  4
+      Page Faults                       0
+      Page Reclaims                     469
+      Page Swaps                        0
+      Voluntary Context Switches        20
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           536
+      
+
+
+NOTE: There were 143 observations read from the data set WORK.OKREF_CLAIMS.
+                                                          Le Système SAS
+
+NOTE: There were 11033 observations read from the data set WORK.FINAL_POLICIES.
+NOTE: The data set WORK.FINAL_CLAIMS has 142 observations and 7 variables.
+NOTE: The data set WORK.REJ_COV_CLAIMS has 1 observations and 3 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              2891.56k
+      OS Memory           25776.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        53  Switch Count  4
+      Page Faults                       0
+      Page Reclaims                     399
+      Page Swaps                        0
+      Voluntary Context Switches        19
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           528
+      
+
+
+NOTE: The infile F_MOR is:
+      Filename=/home/<oda_user>/tmp_lakehouse/raw.zip,
+      Member Name=mortality_table.csv,Size=7155,
+      Compressed Size=1142,CRC-32=835080CF,
+      Date/Time=11-30-2026 22:51:48
+
+NOTE: 210 records were read from the infile F_MOR.
+      The minimum record length was 32.
+      The maximum record length was 34.
+NOTE: The data set TMP.MORTALITY has 210 observations and 5 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.01 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.00 seconds
+      memory              767.25k
+      OS Memory           24228.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        54  Switch Count  1
+      Page Faults                       0
+      Page Reclaims                     164
+      Page Swaps                        0
+      Voluntary Context Switches        34
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           264
+      
+
+
+NOTE: There were 210 observations read from the data set TMP.MORTALITY.
+NOTE: The data set TMP.MORTALITY has 210 observations and 5 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.01 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              781.96k
+      OS Memory           24488.00k
+      Timestamp           01/12/2026 08:35:24 PM
+                                                          Le Système SAS
+
+      Step Count                        55  Switch Count  1
+      Page Faults                       0
+      Page Reclaims                     113
+      Page Swaps                        0
+      Voluntary Context Switches        32
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           264
+      
+
+
+NOTE: Input data set is already sorted; it has been copied to the output data set.
+NOTE: There were 9928 observations read from the data set WORK.DEDUP_INSURED.
+NOTE: The data set TMP.INSURED has 9928 observations and 5 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.01 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.00 seconds
+      memory              1747.54k
+      OS Memory           24872.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        56  Switch Count  1
+      Page Faults                       0
+      Page Reclaims                     217
+      Page Swaps                        0
+      Voluntary Context Switches        44
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           1288
+      
+
+
+NOTE: Input data set is already sorted; it has been copied to the output data set.
+NOTE: There were 11033 observations read from the data set WORK.FINAL_POLICIES.
+NOTE: The data set TMP.POLICIES has 11033 observations and 11 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.01 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.01 seconds
+      memory              3288.71k
+      OS Memory           26792.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        57  Switch Count  1
+      Page Faults                       0
+      Page Reclaims                     515
+      Page Swaps                        0
+      Voluntary Context Switches        69
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           2824
+      
+
+
+NOTE: There were 423602 observations read from the data set WORK.OKREF_PREMIUMS.
+NOTE: The data set TMP.PREMIUMS has 423602 observations and 6 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.17 seconds
+      user cpu time       0.09 seconds
+                                                          Le Système SAS
+
+      system cpu time     0.07 seconds
+      memory              66197.26k
+      OS Memory           88488.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        58  Switch Count  1
+      Page Faults                       0
+      Page Reclaims                     8189
+      Page Swaps                        0
+      Voluntary Context Switches        2546
+      Involuntary Context Switches      2
+      Block Input Operations            0
+      Block Output Operations           73224
+      
+
+
+NOTE: There were 142 observations read from the data set WORK.FINAL_CLAIMS.
+NOTE: The data set TMP.CLAIMS has 142 observations and 7 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.01 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              1040.82k
+      OS Memory           25004.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        59  Switch Count  1
+      Page Faults                       0
+      Page Reclaims                     147
+      Page Swaps                        0
+      Voluntary Context Switches        30
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           272
+      
+
+
+NOTE: There were 72 observations read from the data set WORK.REJ_ROW_INSURED.
+NOTE: There were 33 observations read from the data set WORK.REJ_DUP_INSURED.
+NOTE: There were 35 observations read from the data set WORK.REJ_ROW_POLICIES.
+NOTE: There were 45 observations read from the data set WORK.REJ_DUP_POLICIES.
+NOTE: There were 112 observations read from the data set WORK.REJ_REF_POLICIES.
+NOTE: There were 1745 observations read from the data set WORK.REJ_ROW_PREMIUMS.
+NOTE: There were 1749 observations read from the data set WORK.REJ_DUP_PREMIUMS.
+NOTE: There were 7268 observations read from the data set WORK.REJ_REF_PREMIUMS.
+NOTE: There were 0 observations read from the data set WORK.REJ_ROW_CLAIMS.
+NOTE: There were 1 observations read from the data set WORK.REJ_DUP_CLAIMS.
+NOTE: There were 4 observations read from the data set WORK.REJ_REF_CLAIMS.
+NOTE: There were 1 observations read from the data set WORK.REJ_COV_CLAIMS.
+NOTE: The data set TMP.REJETS has 11065 observations and 3 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.01 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              5250.89k
+      OS Memory           27860.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        60  Switch Count  1
+      Page Faults                       0
+      Page Reclaims                     541
+                                                          Le Système SAS
+
+      Page Swaps                        0
+      Voluntary Context Switches        49
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           1560
+      
+
+
+NOTE: There were 11065 observations read from the data set TMP.REJETS.
+NOTE: The data set TMP.REJETS has 11065 observations and 3 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.01 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.00 seconds
+      memory              3611.18k
+      OS Memory           27320.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        61  Switch Count  1
+      Page Faults                       0
+      Page Reclaims                     587
+      Page Swaps                        0
+      Voluntary Context Switches        48
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           1544
+      
+
+
+NOTE: PROCEDURE DATASETS a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.01 seconds
+      memory              430.92k
+      OS Memory           24484.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        62  Switch Count  0
+      Page Faults                       0
+      Page Reclaims                     57
+      Page Swaps                        0
+      Voluntary Context Switches        0
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           8
+      
+
+MPRINT(VOLUMES):   proc sql noprint;
+MPRINT(VOLUMES):   select count(*) into :n_read trimmed from stg_insured;
+MPRINT(VOLUMES):   select count(*) into :n_rej trimmed from tmp.rejets where table = "insured";
+MPRINT(VOLUMES):   select count(*) into :n_kept trimmed from tmp.insured;
+MPRINT(VOLUMES):   quit;
+NOTE: PROCEDURE SQL a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              6241.95k
+      OS Memory           30248.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        63  Switch Count  1
+                                                          Le Système SAS
+
+      Page Faults                       0
+      Page Reclaims                     515
+      Page Swaps                        0
+      Voluntary Context Switches        13
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           0
+      
+
+MPRINT(VOLUMES):   data _vol;
+MPRINT(VOLUMES):   length table $10;
+MPRINT(VOLUMES):   table = "insured";
+MPRINT(VOLUMES):   nb_lus = 10033;
+MPRINT(VOLUMES):   nb_rejetes = 105;
+MPRINT(VOLUMES):   nb_retenus = 9928;
+MPRINT(VOLUMES):   ecart = nb_lus - nb_rejetes - nb_retenus;
+MPRINT(VOLUMES):   run;
+
+NOTE: The data set WORK._VOL has 1 observations and 5 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              520.81k
+      OS Memory           24484.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        64  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     78
+      Page Swaps                        0
+      Voluntary Context Switches        11
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           264
+      
+
+MPRINT(VOLUMES):   proc append base=controle_volumes data=_vol;
+MPRINT(VOLUMES):   run;
+
+NOTE: Appending WORK._VOL à WORK.CONTROLE_VOLUMES.
+NOTE: BASE data set does not exist. DATA file is being copied to BASE file.
+NOTE: There were 1 observations read from the data set WORK._VOL.
+NOTE: The data set WORK.CONTROLE_VOLUMES has 1 observations and 5 variables.
+NOTE: PROCEDURE APPEND a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              965.29k
+      OS Memory           25004.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        65  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     154
+      Page Swaps                        0
+      Voluntary Context Switches        9
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           272
+                                                          Le Système SAS
+
+      
+
+MPRINT(VOLUMES):   proc sql noprint;
+MPRINT(VOLUMES):   select count(*) into :n_read trimmed from stg_policies;
+MPRINT(VOLUMES):   select count(*) into :n_rej trimmed from tmp.rejets where table = "policies";
+MPRINT(VOLUMES):   select count(*) into :n_kept trimmed from tmp.policies;
+MPRINT(VOLUMES):   quit;
+NOTE: PROCEDURE SQL a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.00 seconds
+      memory              6926.84k
+      OS Memory           30376.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        66  Switch Count  1
+      Page Faults                       0
+      Page Reclaims                     640
+      Page Swaps                        0
+      Voluntary Context Switches        12
+      Involuntary Context Switches      1
+      Block Input Operations            0
+      Block Output Operations           0
+      
+
+MPRINT(VOLUMES):   data _vol;
+MPRINT(VOLUMES):   length table $10;
+MPRINT(VOLUMES):   table = "policies";
+MPRINT(VOLUMES):   nb_lus = 11225;
+MPRINT(VOLUMES):   nb_rejetes = 192;
+MPRINT(VOLUMES):   nb_retenus = 11033;
+MPRINT(VOLUMES):   ecart = nb_lus - nb_rejetes - nb_retenus;
+MPRINT(VOLUMES):   run;
+
+NOTE: The data set WORK._VOL has 1 observations and 5 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              520.81k
+      OS Memory           24484.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        67  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     78
+      Page Swaps                        0
+      Voluntary Context Switches        11
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           264
+      
+
+MPRINT(VOLUMES):   proc append base=controle_volumes data=_vol;
+MPRINT(VOLUMES):   run;
+
+NOTE: Appending WORK._VOL à WORK.CONTROLE_VOLUMES.
+NOTE: There were 1 observations read from the data set WORK._VOL.
+NOTE: 1 observations added.
+NOTE: The data set WORK.CONTROLE_VOLUMES has 2 observations and 5 variables.
+                                                          Le Système SAS
+
+NOTE: PROCEDURE APPEND a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              861.39k
+      OS Memory           25004.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        68  Switch Count  0
+      Page Faults                       0
+      Page Reclaims                     117
+      Page Swaps                        0
+      Voluntary Context Switches        0
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           8
+      
+
+MPRINT(VOLUMES):   proc sql noprint;
+MPRINT(VOLUMES):   select count(*) into :n_read trimmed from stg_premiums;
+MPRINT(VOLUMES):   select count(*) into :n_rej trimmed from tmp.rejets where table = "premiums";
+MPRINT(VOLUMES):   select count(*) into :n_kept trimmed from tmp.premiums;
+MPRINT(VOLUMES):   quit;
+NOTE: PROCEDURE SQL a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              6925.84k
+      OS Memory           30376.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        69  Switch Count  1
+      Page Faults                       0
+      Page Reclaims                     640
+      Page Swaps                        0
+      Voluntary Context Switches        12
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           0
+      
+
+MPRINT(VOLUMES):   data _vol;
+MPRINT(VOLUMES):   length table $10;
+MPRINT(VOLUMES):   table = "premiums";
+MPRINT(VOLUMES):   nb_lus = 434364;
+MPRINT(VOLUMES):   nb_rejetes = 10762;
+MPRINT(VOLUMES):   nb_retenus = 423602;
+MPRINT(VOLUMES):   ecart = nb_lus - nb_rejetes - nb_retenus;
+MPRINT(VOLUMES):   run;
+
+NOTE: The data set WORK._VOL has 1 observations and 5 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              520.81k
+      OS Memory           24484.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        70  Switch Count  2
+      Page Faults                       0
+                                                          Le Système SAS
+
+      Page Reclaims                     78
+      Page Swaps                        0
+      Voluntary Context Switches        11
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           264
+      
+
+MPRINT(VOLUMES):   proc append base=controle_volumes data=_vol;
+MPRINT(VOLUMES):   run;
+
+NOTE: Appending WORK._VOL à WORK.CONTROLE_VOLUMES.
+NOTE: There were 1 observations read from the data set WORK._VOL.
+NOTE: 1 observations added.
+NOTE: The data set WORK.CONTROLE_VOLUMES has 3 observations and 5 variables.
+NOTE: PROCEDURE APPEND a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              861.39k
+      OS Memory           25004.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        71  Switch Count  0
+      Page Faults                       0
+      Page Reclaims                     116
+      Page Swaps                        0
+      Voluntary Context Switches        0
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           8
+      
+
+MPRINT(VOLUMES):   proc sql noprint;
+MPRINT(VOLUMES):   select count(*) into :n_read trimmed from stg_claims;
+MPRINT(VOLUMES):   select count(*) into :n_rej trimmed from tmp.rejets where table = "claims";
+MPRINT(VOLUMES):   select count(*) into :n_kept trimmed from tmp.claims;
+MPRINT(VOLUMES):   quit;
+NOTE: PROCEDURE SQL a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              6176.03k
+      OS Memory           30120.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        72  Switch Count  0
+      Page Faults                       0
+      Page Reclaims                     256
+      Page Swaps                        0
+      Voluntary Context Switches        9
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           0
+      
+
+MPRINT(VOLUMES):   data _vol;
+MPRINT(VOLUMES):   length table $10;
+MPRINT(VOLUMES):   table = "claims";
+MPRINT(VOLUMES):   nb_lus = 148;
+                                                          Le Système SAS
+
+MPRINT(VOLUMES):   nb_rejetes = 6;
+MPRINT(VOLUMES):   nb_retenus = 142;
+MPRINT(VOLUMES):   ecart = nb_lus - nb_rejetes - nb_retenus;
+MPRINT(VOLUMES):   run;
+
+NOTE: The data set WORK._VOL has 1 observations and 5 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.01 seconds
+      memory              520.45k
+      OS Memory           24484.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        73  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     78
+      Page Swaps                        0
+      Voluntary Context Switches        11
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           264
+      
+
+MPRINT(VOLUMES):   proc append base=controle_volumes data=_vol;
+MPRINT(VOLUMES):   run;
+
+NOTE: Appending WORK._VOL à WORK.CONTROLE_VOLUMES.
+NOTE: There were 1 observations read from the data set WORK._VOL.
+NOTE: 1 observations added.
+NOTE: The data set WORK.CONTROLE_VOLUMES has 4 observations and 5 variables.
+NOTE: PROCEDURE APPEND a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              861.39k
+      OS Memory           25004.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        74  Switch Count  0
+      Page Faults                       0
+      Page Reclaims                     116
+      Page Swaps                        0
+      Voluntary Context Switches        0
+      Involuntary Context Switches      1
+      Block Input Operations            0
+      Block Output Operations           8
+      
+
+
+NOTE: There were 4 observations read from the data set WORK.CONTROLE_VOLUMES.
+NOTE: The data set TMP.CONTROLE_VOLUMES has 4 observations and 5 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.01 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.00 seconds
+      memory              801.28k
+      OS Memory           24744.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        75  Switch Count  1
+                                                          Le Système SAS
+
+      Page Faults                       0
+      Page Reclaims                     112
+      Page Swaps                        0
+      Voluntary Context Switches        28
+      Involuntary Context Switches      1
+      Block Input Operations            0
+      Block Output Operations           264
+      
+
+MPRINT(EXPORT):   data _export_view / view=_export_view;
+MPRINT(EXPORT):   set tmp.controle_volumes;
+MPRINT(EXPORT):   format _numeric_ best32.;
+MPRINT(EXPORT):   run;
+
+NOTE: DATA STEP view saved on file WORK._EXPORT_VIEW.
+NOTE: A stored DATA STEP view cannot run under a different operating system.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              880.82k
+      OS Memory           24744.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        76  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     126
+      Page Swaps                        0
+      Voluntary Context Switches        16
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           264
+      
+
+MPRINT(EXPORT):   proc export data=_export_view outfile="/home/<oda_user>/tmp_lakehouse/outputs/controle_volumes.csv" dbms=csv 
+replace;
+MPRINT(EXPORT):   ADLM;
+MPRINT(EXPORT):   run;
+
+NOTE: Unable to open parameter catalog: SASUSER.PARMS.PARMS.SLIST in update mode. Temporary parameter values will be saved to 
+WORK.PARMS.PARMS.SLIST.
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              9893.51k
+      OS Memory           32288.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        77  Switch Count  5
+      Page Faults                       0
+      Page Reclaims                     100
+      Page Swaps                        0
+      Voluntary Context Switches        16
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           0
+      
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+                                                          Le Système SAS
+
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              10856.84k
+      OS Memory           33060.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        77  Switch Count  7
+      Page Faults                       0
+      Page Reclaims                     172
+      Page Swaps                        0
+      Voluntary Context Switches        14
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           8
+      
+NOTE: There were 4 observations read from the data set TMP.CONTROLE_VOLUMES.
+533         /**********************************************************************
+534         *   PRODUCT:   SAS
+535         *   VERSION:   9.4
+536         *   CREATOR:   External File Interface
+537         *   DATE:      01DEC26
+538         *   DESC:      Generated SAS Datastep Code
+539         *   TEMPLATE SOURCE:  (None Specified.)
+540         ***********************************************************************/
+541            data _null_;
+MPRINT(EXPORT):   data _null_;
+542            %let _EFIERR_ = 0; /* set the ERROR detection macro variable */
+543            %let _EFIREC_ = 0;     /* clear export record count macro variable */
+544            file '/home/<oda_user>/tmp_lakehouse/outputs/controle_volumes.csv' delimiter=',' DSD DROPOVER lrecl=32767;
+MPRINT(EXPORT):   file '/home/<oda_user>/tmp_lakehouse/outputs/controle_volumes.csv' delimiter=',' DSD DROPOVER lrecl=32767;
+545            if _n_ = 1 then        /* write column names or labels */
+546             do;
+MPRINT(EXPORT):   if _n_ = 1 then do;
+547               put
+548                  "table"
+549               ','
+550                  "nb_lus"
+551               ','
+552                  "nb_rejetes"
+553               ','
+554                  "nb_retenus"
+555               ','
+556                  "ecart"
+557               ;
+MPRINT(EXPORT):   put "table" ',' "nb_lus" ',' "nb_rejetes" ',' "nb_retenus" ',' "ecart" ;
+558             end;
+MPRINT(EXPORT):   end;
+559           set  _EXPORT_VIEW   end=EFIEOD;
+MPRINT(EXPORT):   set _EXPORT_VIEW end=EFIEOD;
+560               format table $10. ;
+MPRINT(EXPORT):   format table $10. ;
+561               format nb_lus best32. ;
+MPRINT(EXPORT):   format nb_lus best32. ;
+562               format nb_rejetes best32. ;
+MPRINT(EXPORT):   format nb_rejetes best32. ;
+563               format nb_retenus best32. ;
+MPRINT(EXPORT):   format nb_retenus best32. ;
+564               format ecart best32. ;
+MPRINT(EXPORT):   format ecart best32. ;
+                                                          Le Système SAS
+
+565             do;
+MPRINT(EXPORT):   do;
+566               EFIOUT + 1;
+MPRINT(EXPORT):   EFIOUT + 1;
+567               put table $ @;
+MPRINT(EXPORT):   put table $ @;
+568               put nb_lus @;
+MPRINT(EXPORT):   put nb_lus @;
+569               put nb_rejetes @;
+MPRINT(EXPORT):   put nb_rejetes @;
+570               put nb_retenus @;
+MPRINT(EXPORT):   put nb_retenus @;
+571               put ecart ;
+MPRINT(EXPORT):   put ecart ;
+572               ;
+MPRINT(EXPORT):   ;
+573             end;
+MPRINT(EXPORT):   end;
+574            if _ERROR_ then call symputx('_EFIERR_',1);  /* set ERROR detection macro variable */
+MPRINT(EXPORT):   if _ERROR_ then call symputx('_EFIERR_',1);
+575            if EFIEOD then call symputx('_EFIREC_',EFIOUT);
+MPRINT(EXPORT):   if EFIEOD then call symputx('_EFIREC_',EFIOUT);
+576            run;
+MPRINT(EXPORT):   run;
+
+NOTE: The file '/home/<oda_user>/tmp_lakehouse/outputs/controle_volumes.csv' is:
+      Nom du fichier=/home/<oda_user>/tmp_lakehouse/outputs/controle_volumes.csv,
+      Nom du propriétaire=<oda_user>,
+      Nom du groupe=oda,
+      Autorisation d'accès=-rw-r--r--,
+      Modifié(e) le=01 décembre 2026 21 h 35
+
+NOTE: 5 records were written to the file '/home/<oda_user>/tmp_lakehouse/outputs/controle_volumes.csv'.
+      The minimum record length was 18.
+      The maximum record length was 40.
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.02 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              11546.15k
+      OS Memory           33824.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        77  Switch Count  5
+      Page Faults                       0
+      Page Reclaims                     161
+      Page Swaps                        0
+      Voluntary Context Switches        21
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           8
+      
+NOTE: There were 4 observations read from the data set TMP.CONTROLE_VOLUMES.
+NOTE: There were 4 observations read from the data set WORK._EXPORT_VIEW.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.02 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              11546.15k
+                                                          Le Système SAS
+
+      OS Memory           33824.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        77  Switch Count  6
+      Page Faults                       0
+      Page Reclaims                     240
+      Page Swaps                        0
+      Voluntary Context Switches        25
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           16
+      
+
+4 records created in /home/<oda_user>/tmp_lakehouse/outputs/controle_volumes.csv from _EXPORT_VIEW.
+  
+  
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.04 seconds
+      user cpu time       0.02 seconds
+      system cpu time     0.00 seconds
+      memory              11546.15k
+      OS Memory           34084.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        77  Switch Count  7
+      Page Faults                       0
+      Page Reclaims                     1107
+      Page Swaps                        0
+      Voluntary Context Switches        110
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           128
+      
+NOTE: There were 4 observations read from the data set TMP.CONTROLE_VOLUMES.
+NOTE: "/home/<oda_user>/tmp_lakehouse/outputs/controle_volumes.csv" file was successfully created.
+NOTE: PROCEDURE EXPORT a utilisé (Durée totale du traitement) :
+      real time           0.06 seconds
+      user cpu time       0.03 seconds
+      system cpu time     0.01 seconds
+      memory              11546.15k
+      OS Memory           34084.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        77  Switch Count  29
+      Page Faults                       0
+      Page Reclaims                     2867
+      Page Swaps                        0
+      Voluntary Context Switches        159
+      Involuntary Context Switches      1
+      Block Input Operations            0
+      Block Output Operations           144
+      
+
+MPRINT(EXPORT):    ;
+MPRINT(EXPORT):   data _export_view / view=_export_view;
+MPRINT(EXPORT):   set tmp.rejets;
+MPRINT(EXPORT):   format _numeric_ best32.;
+MPRINT(EXPORT):   run;
+
+NOTE: DATA STEP view saved on file WORK._EXPORT_VIEW.
+NOTE: A stored DATA STEP view cannot run under a different operating system.
+                                                          Le Système SAS
+
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              1535.71k
+      OS Memory           28588.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        78  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     242
+      Page Swaps                        0
+      Voluntary Context Switches        16
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           264
+      
+
+MPRINT(EXPORT):   proc export data=_export_view outfile="/home/<oda_user>/tmp_lakehouse/outputs/rejets.csv" dbms=csv replace;
+MPRINT(EXPORT):   ADLM;
+MPRINT(EXPORT):   run;
+
+NOTE: Unable to open parameter catalog: SASUSER.PARMS.PARMS.SLIST in update mode. Temporary parameter values will be saved to 
+WORK.PARMS.PARMS.SLIST.
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              9620.93k
+      OS Memory           32800.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        79  Switch Count  5
+      Page Faults                       0
+      Page Reclaims                     82
+      Page Swaps                        0
+      Voluntary Context Switches        16
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           0
+      
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              10445.78k
+      OS Memory           33572.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        79  Switch Count  7
+      Page Faults                       0
+      Page Reclaims                     124
+      Page Swaps                        0
+      Voluntary Context Switches        14
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           8
+      
+NOTE: There were 1092 observations read from the data set TMP.REJETS.
+578         /**********************************************************************
+579         *   PRODUCT:   SAS
+                                                          Le Système SAS
+
+580         *   VERSION:   9.4
+581         *   CREATOR:   External File Interface
+582         *   DATE:      01DEC26
+583         *   DESC:      Generated SAS Datastep Code
+584         *   TEMPLATE SOURCE:  (None Specified.)
+585         ***********************************************************************/
+586            data _null_;
+MPRINT(EXPORT):   data _null_;
+587            %let _EFIERR_ = 0; /* set the ERROR detection macro variable */
+588            %let _EFIREC_ = 0;     /* clear export record count macro variable */
+589            file '/home/<oda_user>/tmp_lakehouse/outputs/rejets.csv' delimiter=',' DSD DROPOVER lrecl=32767;
+MPRINT(EXPORT):   file '/home/<oda_user>/tmp_lakehouse/outputs/rejets.csv' delimiter=',' DSD DROPOVER lrecl=32767;
+590            if _n_ = 1 then        /* write column names or labels */
+591             do;
+MPRINT(EXPORT):   if _n_ = 1 then do;
+592               put
+593                  "table"
+594               ','
+595                  "row_id"
+596               ','
+597                  "reason"
+598               ;
+MPRINT(EXPORT):   put "table" ',' "row_id" ',' "reason" ;
+599             end;
+MPRINT(EXPORT):   end;
+600           set  _EXPORT_VIEW   end=EFIEOD;
+MPRINT(EXPORT):   set _EXPORT_VIEW end=EFIEOD;
+601               format table $10. ;
+MPRINT(EXPORT):   format table $10. ;
+602               format row_id $20. ;
+MPRINT(EXPORT):   format row_id $20. ;
+603               format reason $30. ;
+MPRINT(EXPORT):   format reason $30. ;
+604             do;
+MPRINT(EXPORT):   do;
+605               EFIOUT + 1;
+MPRINT(EXPORT):   EFIOUT + 1;
+606               put table $ @;
+MPRINT(EXPORT):   put table $ @;
+607               put row_id $ @;
+MPRINT(EXPORT):   put row_id $ @;
+608               put reason $ ;
+MPRINT(EXPORT):   put reason $ ;
+609               ;
+MPRINT(EXPORT):   ;
+610             end;
+MPRINT(EXPORT):   end;
+611            if _ERROR_ then call symputx('_EFIERR_',1);  /* set ERROR detection macro variable */
+MPRINT(EXPORT):   if _ERROR_ then call symputx('_EFIERR_',1);
+612            if EFIEOD then call symputx('_EFIREC_',EFIOUT);
+MPRINT(EXPORT):   if EFIEOD then call symputx('_EFIREC_',EFIOUT);
+613            run;
+MPRINT(EXPORT):   run;
+
+NOTE: The file '/home/<oda_user>/tmp_lakehouse/outputs/rejets.csv' is:
+      Nom du fichier=/home/<oda_user>/tmp_lakehouse/outputs/rejets.csv,
+      Nom du propriétaire=<oda_user>,
+      Nom du groupe=oda,
+                                                          Le Système SAS
+
+      Autorisation d'accès=-rw-r--r--,
+      Modifié(e) le=01 décembre 2026 21 h 35
+
+NOTE: 11066 records were written to the file '/home/<oda_user>/tmp_lakehouse/outputs/rejets.csv'.
+      The minimum record length was 19.
+      The maximum record length was 43.
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.01 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.00 seconds
+      memory              10872.09k
+      OS Memory           34084.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        79  Switch Count  15
+      Page Faults                       0
+      Page Reclaims                     236
+      Page Swaps                        0
+      Voluntary Context Switches        50
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           816
+      
+NOTE: There were 11065 observations read from the data set TMP.REJETS.
+NOTE: There were 11065 observations read from the data set WORK._EXPORT_VIEW.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.01 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.00 seconds
+      memory              10872.09k
+      OS Memory           34084.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        79  Switch Count  16
+      Page Faults                       0
+      Page Reclaims                     307
+      Page Swaps                        0
+      Voluntary Context Switches        55
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           816
+      
+
+11065 records created in /home/<oda_user>/tmp_lakehouse/outputs/rejets.csv from _EXPORT_VIEW.
+  
+  
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.02 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.00 seconds
+      memory              10872.09k
+      OS Memory           34340.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        79  Switch Count  7
+      Page Faults                       0
+      Page Reclaims                     877
+      Page Swaps                        0
+      Voluntary Context Switches        122
+      Involuntary Context Switches      0
+      Block Input Operations            0
+                                                          Le Système SAS
+
+      Block Output Operations           872
+      
+NOTE: There were 1092 observations read from the data set TMP.REJETS.
+NOTE: "/home/<oda_user>/tmp_lakehouse/outputs/rejets.csv" file was successfully created.
+NOTE: PROCEDURE EXPORT a utilisé (Durée totale du traitement) :
+      real time           0.05 seconds
+      user cpu time       0.04 seconds
+      system cpu time     0.01 seconds
+      memory              10872.09k
+      OS Memory           34340.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        79  Switch Count  29
+      Page Faults                       0
+      Page Reclaims                     1840
+      Page Swaps                        0
+      Voluntary Context Switches        166
+      Involuntary Context Switches      1
+      Block Input Operations            0
+      Block Output Operations           880
+      
+
+MPRINT(EXPORT):    ;
+614        %include "&root/programs/02_inventaire.sas";
+
+NOTE: There were 11033 observations read from the data set TMP.POLICIES.
+NOTE: The data set WORK._POL has 11033 observations and 11 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.01 seconds
+      memory              4582.85k
+      OS Memory           31168.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        80  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     785
+      Page Swaps                        0
+      Voluntary Context Switches        17
+      Involuntary Context Switches      1
+      Block Input Operations            0
+      Block Output Operations           2832
+      
+
+
+NOTE: There were 11033 observations read from the data set WORK._POL.
+NOTE: There were 9928 observations read from the data set TMP.INSURED.
+NOTE: The data set WORK._POL_INS has 11033 observations and 14 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              4393.12k
+      OS Memory           31280.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        81  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     650
+      Page Swaps                        0
+                                                          Le Système SAS
+
+      Voluntary Context Switches        17
+      Involuntary Context Switches      1
+      Block Input Operations            0
+      Block Output Operations           3336
+      
+
+
+NOTE: There were 11033 observations read from the data set WORK._POL_INS.
+NOTE: The data set WORK._POL_INS has 11033 observations and 14 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.01 seconds
+      memory              5331.00k
+      OS Memory           31936.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        82  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     815
+      Page Swaps                        0
+      Voluntary Context Switches        11
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           3336
+      
+
+
+NOTE: There were 142 observations read from the data set TMP.CLAIMS.
+NOTE: The data set WORK._DEATHS has 142 observations and 2 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              1068.28k
+      OS Memory           28336.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        83  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     180
+      Page Swaps                        0
+      Voluntary Context Switches        17
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           280
+      
+
+MPRINT(AGE):   age = year('31DEC2025'd) - year(birth_date) - ( month('31DEC2025'd) < month(birth_date) or (month('31DEC2025'd) = 
+month(birth_date) and day('31DEC2025'd) < day(birth_date)) );
+
+NOTE: There were 11033 observations read from the data set WORK._POL_INS.
+NOTE: There were 142 observations read from the data set WORK._DEATHS.
+NOTE: The data set TMP.INVENTAIRE_DETAIL has 5841 observations and 12 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.01 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.00 seconds
+      memory              3312.34k
+      OS Memory           29616.00k
+                                                          Le Système SAS
+
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        84  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     395
+      Page Swaps                        0
+      Voluntary Context Switches        52
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           1544
+      
+
+NOTE: Table TMP.INVENTAIRE_SYNTHESE created, with 57 rows and 7 columns.
+
+NOTE: PROCEDURE SQL a utilisé (Durée totale du traitement) :
+      real time           0.01 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.01 seconds
+      memory              6155.59k
+      OS Memory           33452.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        85  Switch Count  1
+      Page Faults                       0
+      Page Reclaims                     528
+      Page Swaps                        0
+      Voluntary Context Switches        41
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           264
+      
+
+
+NOTE: There were 5841 observations read from the data set TMP.INVENTAIRE_DETAIL.
+NOTE: The data set TMP.INVENTAIRE_DETAIL has 5841 observations and 12 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.01 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              3632.68k
+      OS Memory           31420.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        86  Switch Count  1
+      Page Faults                       0
+      Page Reclaims                     443
+      Page Swaps                        0
+      Voluntary Context Switches        51
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           1552
+      
+
+MPRINT(EXPORT):   data _export_view / view=_export_view;
+MPRINT(EXPORT):   set tmp.inventaire_detail;
+MPRINT(EXPORT):   format _numeric_ best32.;
+MPRINT(EXPORT):   run;
+
+NOTE: DATA STEP view saved on file WORK._EXPORT_VIEW.
+NOTE: A stored DATA STEP view cannot run under a different operating system.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+                                                          Le Système SAS
+
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              1557.92k
+      OS Memory           29356.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        87  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     240
+      Page Swaps                        0
+      Voluntary Context Switches        16
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           264
+      
+
+MPRINT(EXPORT):   proc export data=_export_view outfile="/home/<oda_user>/tmp_lakehouse/outputs/inventaire_detail.csv" dbms=csv 
+replace;
+MPRINT(EXPORT):   ADLM;
+MPRINT(EXPORT):   run;
+
+NOTE: Unable to open parameter catalog: SASUSER.PARMS.PARMS.SLIST in update mode. Temporary parameter values will be saved to 
+WORK.PARMS.PARMS.SLIST.
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              9576.01k
+      OS Memory           33568.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        88  Switch Count  5
+      Page Faults                       0
+      Page Reclaims                     80
+      Page Swaps                        0
+      Voluntary Context Switches        16
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           0
+      
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.01 seconds
+      memory              10435.01k
+      OS Memory           34596.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        88  Switch Count  7
+      Page Faults                       0
+      Page Reclaims                     118
+      Page Swaps                        0
+      Voluntary Context Switches        14
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           8
+      
+NOTE: There were 532 observations read from the data set TMP.INVENTAIRE_DETAIL.
+699         /**********************************************************************
+700         *   PRODUCT:   SAS
+                                                          Le Système SAS
+
+701         *   VERSION:   9.4
+702         *   CREATOR:   External File Interface
+703         *   DATE:      01DEC26
+704         *   DESC:      Generated SAS Datastep Code
+705         *   TEMPLATE SOURCE:  (None Specified.)
+706         ***********************************************************************/
+707            data _null_;
+MPRINT(EXPORT):   data _null_;
+708            %let _EFIERR_ = 0; /* set the ERROR detection macro variable */
+709            %let _EFIREC_ = 0;     /* clear export record count macro variable */
+710            file '/home/<oda_user>/tmp_lakehouse/outputs/inventaire_detail.csv' delimiter=',' DSD DROPOVER lrecl=32767;
+MPRINT(EXPORT):   file '/home/<oda_user>/tmp_lakehouse/outputs/inventaire_detail.csv' delimiter=',' DSD DROPOVER lrecl=32767;
+711            if _n_ = 1 then        /* write column names or labels */
+712             do;
+MPRINT(EXPORT):   if _n_ = 1 then do;
+713               put
+714                  "policy_id"
+715               ','
+716                  "insured_id"
+717               ','
+718                  "product_code"
+719               ','
+720                  "issue_date"
+721               ','
+722                  "end_date"
+723               ','
+724                  "sex"
+725               ','
+726                  "smoker"
+727               ','
+728                  "birth_date"
+729               ','
+730                  "age"
+731               ','
+732                  "tranche_age"
+733               ','
+734                  "capital_sous_risque"
+735               ','
+736                  "prime_annuelle"
+737               ;
+MPRINT(EXPORT):   put "policy_id" ',' "insured_id" ',' "product_code" ',' "issue_date" ',' "end_date" ',' "sex" ',' "smoker" ',' 
+"birth_date" ',' "age" ',' "tranche_age" ',' "capital_sous_risque" ',' "prime_annuelle" ;
+738             end;
+MPRINT(EXPORT):   end;
+739           set  _EXPORT_VIEW   end=EFIEOD;
+MPRINT(EXPORT):   set _EXPORT_VIEW end=EFIEOD;
+740               format policy_id $20. ;
+MPRINT(EXPORT):   format policy_id $20. ;
+741               format insured_id $20. ;
+MPRINT(EXPORT):   format insured_id $20. ;
+742               format product_code $10. ;
+MPRINT(EXPORT):   format product_code $10. ;
+743               format issue_date best32. ;
+MPRINT(EXPORT):   format issue_date best32. ;
+744               format end_date best32. ;
+MPRINT(EXPORT):   format end_date best32. ;
+745               format sex $10. ;
+MPRINT(EXPORT):   format sex $10. ;
+                                                          Le Système SAS
+
+746               format smoker $10. ;
+MPRINT(EXPORT):   format smoker $10. ;
+747               format birth_date best32. ;
+MPRINT(EXPORT):   format birth_date best32. ;
+748               format age best32. ;
+MPRINT(EXPORT):   format age best32. ;
+749               format tranche_age $5. ;
+MPRINT(EXPORT):   format tranche_age $5. ;
+750               format capital_sous_risque best32. ;
+MPRINT(EXPORT):   format capital_sous_risque best32. ;
+751               format prime_annuelle best32. ;
+MPRINT(EXPORT):   format prime_annuelle best32. ;
+752             do;
+MPRINT(EXPORT):   do;
+753               EFIOUT + 1;
+MPRINT(EXPORT):   EFIOUT + 1;
+754               put policy_id $ @;
+MPRINT(EXPORT):   put policy_id $ @;
+755               put insured_id $ @;
+MPRINT(EXPORT):   put insured_id $ @;
+756               put product_code $ @;
+MPRINT(EXPORT):   put product_code $ @;
+757               put issue_date @;
+MPRINT(EXPORT):   put issue_date @;
+758               put end_date @;
+MPRINT(EXPORT):   put end_date @;
+759               put sex $ @;
+MPRINT(EXPORT):   put sex $ @;
+760               put smoker $ @;
+MPRINT(EXPORT):   put smoker $ @;
+761               put birth_date @;
+MPRINT(EXPORT):   put birth_date @;
+762               put age @;
+MPRINT(EXPORT):   put age @;
+763               put tranche_age $ @;
+MPRINT(EXPORT):   put tranche_age $ @;
+764               put capital_sous_risque @;
+MPRINT(EXPORT):   put capital_sous_risque @;
+765               put prime_annuelle ;
+MPRINT(EXPORT):   put prime_annuelle ;
+766               ;
+MPRINT(EXPORT):   ;
+767             end;
+MPRINT(EXPORT):   end;
+768            if _ERROR_ then call symputx('_EFIERR_',1);  /* set ERROR detection macro variable */
+MPRINT(EXPORT):   if _ERROR_ then call symputx('_EFIERR_',1);
+769            if EFIEOD then call symputx('_EFIREC_',EFIOUT);
+MPRINT(EXPORT):   if EFIEOD then call symputx('_EFIREC_',EFIOUT);
+770            run;
+MPRINT(EXPORT):   run;
+
+NOTE: The file '/home/<oda_user>/tmp_lakehouse/outputs/inventaire_detail.csv' is:
+      Nom du fichier=/home/<oda_user>/tmp_lakehouse/outputs/inventaire_detail.csv,
+      Nom du propriétaire=<oda_user>,
+      Nom du groupe=oda,
+      Autorisation d'accès=-rw-r--r--,
+      Modifié(e) le=01 décembre 2026 21 h 35
+
+                                                          Le Système SAS
+
+NOTE: 5842 records were written to the file '/home/<oda_user>/tmp_lakehouse/outputs/inventaire_detail.csv'.
+      The minimum record length was 63.
+      The maximum record length was 126.
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.02 seconds
+      user cpu time       0.02 seconds
+      system cpu time     0.00 seconds
+      memory              11132.40k
+      OS Memory           35112.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        88  Switch Count  15
+      Page Faults                       0
+      Page Reclaims                     234
+      Page Swaps                        0
+      Voluntary Context Switches        47
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           800
+      
+NOTE: There were 5841 observations read from the data set TMP.INVENTAIRE_DETAIL.
+NOTE: There were 5841 observations read from the data set WORK._EXPORT_VIEW.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.02 seconds
+      user cpu time       0.02 seconds
+      system cpu time     0.00 seconds
+      memory              11132.40k
+      OS Memory           35112.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        88  Switch Count  16
+      Page Faults                       0
+      Page Reclaims                     299
+      Page Swaps                        0
+      Voluntary Context Switches        51
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           800
+      
+
+5841 records created in /home/<oda_user>/tmp_lakehouse/outputs/inventaire_detail.csv from _EXPORT_VIEW.
+  
+  
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.03 seconds
+      user cpu time       0.02 seconds
+      system cpu time     0.01 seconds
+      memory              11132.40k
+      OS Memory           35368.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        88  Switch Count  7
+      Page Faults                       0
+      Page Reclaims                     884
+      Page Swaps                        0
+      Voluntary Context Switches        117
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           856
+      
+NOTE: There were 532 observations read from the data set TMP.INVENTAIRE_DETAIL.
+                                                          Le Système SAS
+
+NOTE: "/home/<oda_user>/tmp_lakehouse/outputs/inventaire_detail.csv" file was successfully created.
+NOTE: PROCEDURE EXPORT a utilisé (Durée totale du traitement) :
+      real time           0.05 seconds
+      user cpu time       0.04 seconds
+      system cpu time     0.01 seconds
+      memory              11132.40k
+      OS Memory           35368.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        88  Switch Count  29
+      Page Faults                       0
+      Page Reclaims                     1748
+      Page Swaps                        0
+      Voluntary Context Switches        161
+      Involuntary Context Switches      1
+      Block Input Operations            0
+      Block Output Operations           872
+      
+
+MPRINT(EXPORT):    ;
+MPRINT(EXPORT):   data _export_view / view=_export_view;
+MPRINT(EXPORT):   set tmp.inventaire_synthese;
+MPRINT(EXPORT):   format _numeric_ best32.;
+MPRINT(EXPORT):   run;
+
+NOTE: DATA STEP view saved on file WORK._EXPORT_VIEW.
+NOTE: A stored DATA STEP view cannot run under a different operating system.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              884.07k
+      OS Memory           29104.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        89  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     112
+      Page Swaps                        0
+      Voluntary Context Switches        16
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           272
+      
+
+MPRINT(EXPORT):   proc export data=_export_view outfile="/home/<oda_user>/tmp_lakehouse/outputs/inventaire_synthese.csv" dbms=csv 
+replace;
+MPRINT(EXPORT):   ADLM;
+MPRINT(EXPORT):   run;
+
+NOTE: Unable to open parameter catalog: SASUSER.PARMS.PARMS.SLIST in update mode. Temporary parameter values will be saved to 
+WORK.PARMS.PARMS.SLIST.
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              8905.87k
+      OS Memory           33316.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        90  Switch Count  5
+                                                          Le Système SAS
+
+      Page Faults                       0
+      Page Reclaims                     70
+      Page Swaps                        0
+      Voluntary Context Switches        16
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           0
+      
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.01 seconds
+      memory              9740.00k
+      OS Memory           34088.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        90  Switch Count  7
+      Page Faults                       0
+      Page Reclaims                     121
+      Page Swaps                        0
+      Voluntary Context Switches        14
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           8
+      
+NOTE: There were 57 observations read from the data set TMP.INVENTAIRE_SYNTHESE.
+772         /**********************************************************************
+773         *   PRODUCT:   SAS
+774         *   VERSION:   9.4
+775         *   CREATOR:   External File Interface
+776         *   DATE:      01DEC26
+777         *   DESC:      Generated SAS Datastep Code
+778         *   TEMPLATE SOURCE:  (None Specified.)
+779         ***********************************************************************/
+780            data _null_;
+MPRINT(EXPORT):   data _null_;
+781            %let _EFIERR_ = 0; /* set the ERROR detection macro variable */
+782            %let _EFIREC_ = 0;     /* clear export record count macro variable */
+783            file '/home/<oda_user>/tmp_lakehouse/outputs/inventaire_synthese.csv' delimiter=',' DSD DROPOVER lrecl=32767;
+MPRINT(EXPORT):   file '/home/<oda_user>/tmp_lakehouse/outputs/inventaire_synthese.csv' delimiter=',' DSD DROPOVER lrecl=32767;
+784            if _n_ = 1 then        /* write column names or labels */
+785             do;
+MPRINT(EXPORT):   if _n_ = 1 then do;
+786               put
+787                  "product_code"
+788               ','
+789                  "sex"
+790               ','
+791                  "tranche_age"
+792               ','
+793                  "nb_contrats"
+794               ','
+795                  "capitaux_sous_risque"
+796               ','
+797                  "primes_annuelles"
+798               ','
+799                  "age_moyen"
+800               ;
+MPRINT(EXPORT):   put "product_code" ',' "sex" ',' "tranche_age" ',' "nb_contrats" ',' "capitaux_sous_risque" ',' 
+                                                          Le Système SAS
+
+"primes_annuelles" ',' "age_moyen" ;
+801             end;
+MPRINT(EXPORT):   end;
+802           set  _EXPORT_VIEW   end=EFIEOD;
+MPRINT(EXPORT):   set _EXPORT_VIEW end=EFIEOD;
+803               format product_code $10. ;
+MPRINT(EXPORT):   format product_code $10. ;
+804               format sex $10. ;
+MPRINT(EXPORT):   format sex $10. ;
+805               format tranche_age $5. ;
+MPRINT(EXPORT):   format tranche_age $5. ;
+806               format nb_contrats best32. ;
+MPRINT(EXPORT):   format nb_contrats best32. ;
+807               format capitaux_sous_risque best32. ;
+MPRINT(EXPORT):   format capitaux_sous_risque best32. ;
+808               format primes_annuelles best32. ;
+MPRINT(EXPORT):   format primes_annuelles best32. ;
+809               format age_moyen best32. ;
+MPRINT(EXPORT):   format age_moyen best32. ;
+810             do;
+MPRINT(EXPORT):   do;
+811               EFIOUT + 1;
+MPRINT(EXPORT):   EFIOUT + 1;
+812               put product_code $ @;
+MPRINT(EXPORT):   put product_code $ @;
+813               put sex $ @;
+MPRINT(EXPORT):   put sex $ @;
+814               put tranche_age $ @;
+MPRINT(EXPORT):   put tranche_age $ @;
+815               put nb_contrats @;
+MPRINT(EXPORT):   put nb_contrats @;
+816               put capitaux_sous_risque @;
+MPRINT(EXPORT):   put capitaux_sous_risque @;
+817               put primes_annuelles @;
+MPRINT(EXPORT):   put primes_annuelles @;
+818               put age_moyen ;
+MPRINT(EXPORT):   put age_moyen ;
+819               ;
+MPRINT(EXPORT):   ;
+820             end;
+MPRINT(EXPORT):   end;
+821            if _ERROR_ then call symputx('_EFIERR_',1);  /* set ERROR detection macro variable */
+MPRINT(EXPORT):   if _ERROR_ then call symputx('_EFIERR_',1);
+822            if EFIEOD then call symputx('_EFIREC_',EFIOUT);
+MPRINT(EXPORT):   if EFIEOD then call symputx('_EFIREC_',EFIOUT);
+823            run;
+MPRINT(EXPORT):   run;
+
+NOTE: The file '/home/<oda_user>/tmp_lakehouse/outputs/inventaire_synthese.csv' is:
+      Nom du fichier=/home/<oda_user>/tmp_lakehouse/outputs/inventaire_synthese.csv,
+      Nom du propriétaire=<oda_user>,
+      Nom du groupe=oda,
+      Autorisation d'accès=-rw-r--r--,
+      Modifié(e) le=01 décembre 2026 21 h 35
+
+NOTE: 58 records were written to the file '/home/<oda_user>/tmp_lakehouse/outputs/inventaire_synthese.csv'.
+      The minimum record length was 30.
+      The maximum record length was 88.
+                                                          Le Système SAS
+
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              10177.26k
+      OS Memory           34600.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        90  Switch Count  5
+      Page Faults                       0
+      Page Reclaims                     81
+      Page Swaps                        0
+      Voluntary Context Switches        18
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           8
+      
+NOTE: There were 57 observations read from the data set TMP.INVENTAIRE_SYNTHESE.
+NOTE: There were 57 observations read from the data set WORK._EXPORT_VIEW.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              10177.26k
+      OS Memory           34600.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        90  Switch Count  6
+      Page Faults                       0
+      Page Reclaims                     147
+      Page Swaps                        0
+      Voluntary Context Switches        23
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           16
+      
+
+57 records created in /home/<oda_user>/tmp_lakehouse/outputs/inventaire_synthese.csv from _EXPORT_VIEW.
+  
+  
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.02 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.01 seconds
+      memory              10177.26k
+      OS Memory           34856.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        90  Switch Count  7
+      Page Faults                       0
+      Page Reclaims                     687
+      Page Swaps                        0
+      Voluntary Context Switches        89
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           64
+      
+NOTE: There were 57 observations read from the data set TMP.INVENTAIRE_SYNTHESE.
+NOTE: "/home/<oda_user>/tmp_lakehouse/outputs/inventaire_synthese.csv" file was successfully created.
+NOTE: PROCEDURE EXPORT a utilisé (Durée totale du traitement) :
+      real time           0.04 seconds
+                                                          Le Système SAS
+
+      user cpu time       0.03 seconds
+      system cpu time     0.01 seconds
+      memory              10177.26k
+      OS Memory           34856.00k
+      Timestamp           01/12/2026 08:35:24 PM
+      Step Count                        90  Switch Count  29
+      Page Faults                       0
+      Page Reclaims                     1402
+      Page Swaps                        0
+      Voluntary Context Switches        133
+      Involuntary Context Switches      1
+      Block Input Operations            0
+      Block Output Operations           72
+      
+
+MPRINT(EXPORT):    ;
+824        %include "&root/programs/03_primes_sinistres.sas";
+NOTE: Table WORK._PRIMES created, with 80 rows and 4 columns.
+
+NOTE: Table WORK._SINISTRES created, with 55 rows and 4 columns.
+
+NOTE: Table WORK._PS created, with 80 rows and 6 columns.
+
+NOTE: PROCEDURE SQL a utilisé (Durée totale du traitement) :
+      real time           0.21 seconds
+      user cpu time       0.29 seconds
+      system cpu time     0.04 seconds
+      memory              41582.60k
+      OS Memory           67148.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        91  Switch Count  7
+      Page Faults                       0
+      Page Reclaims                     4915
+      Page Swaps                        0
+      Voluntary Context Switches        628
+      Involuntary Context Switches      4
+      Block Input Operations            0
+      Block Output Operations           800
+      
+
+
+NOTE: There were 80 observations read from the data set WORK._PS.
+NOTE: The data set TMP.PRIMES_SINISTRES_ANNEE has 80 observations and 10 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              880.15k
+      OS Memory           29616.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        92  Switch Count  1
+      Page Faults                       0
+      Page Reclaims                     111
+      Page Swaps                        0
+      Voluntary Context Switches        28
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           264
+                                                          Le Système SAS
+
+      
+
+
+NOTE: There were 80 observations read from the data set TMP.PRIMES_SINISTRES_ANNEE.
+NOTE: The data set TMP.SP_RAPPORT has 5 observations and 17 variables.
+NOTE: PROCEDURE TRANSPOSE a utilisé (Durée totale du traitement) :
+      real time           0.01 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              2825.45k
+      OS Memory           31668.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        93  Switch Count  3
+      Page Faults                       0
+      Page Reclaims                     196
+      Page Swaps                        0
+      Voluntary Context Switches        39
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           528
+      
+
+MPRINT(EXPORT):   data _export_view / view=_export_view;
+MPRINT(EXPORT):   set tmp.primes_sinistres_annee;
+MPRINT(EXPORT):   format _numeric_ best32.;
+MPRINT(EXPORT):   run;
+
+NOTE: DATA STEP view saved on file WORK._EXPORT_VIEW.
+NOTE: A stored DATA STEP view cannot run under a different operating system.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              884.95k
+      OS Memory           29616.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        94  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     112
+      Page Swaps                        0
+      Voluntary Context Switches        15
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           264
+      
+
+MPRINT(EXPORT):   proc export data=_export_view outfile="/home/<oda_user>/tmp_lakehouse/outputs/primes_sinistres_annee.csv" dbms=csv 
+replace;
+MPRINT(EXPORT):   ADLM;
+MPRINT(EXPORT):   run;
+
+NOTE: Unable to open parameter catalog: SASUSER.PARMS.PARMS.SLIST in update mode. Temporary parameter values will be saved to 
+WORK.PARMS.PARMS.SLIST.
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              8913.25k
+                                                          Le Système SAS
+
+      OS Memory           33572.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        95  Switch Count  5
+      Page Faults                       0
+      Page Reclaims                     69
+      Page Swaps                        0
+      Voluntary Context Switches        16
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           0
+      
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              9760.79k
+      OS Memory           34600.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        95  Switch Count  7
+      Page Faults                       0
+      Page Reclaims                     120
+      Page Swaps                        0
+      Voluntary Context Switches        14
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           8
+      
+NOTE: There were 80 observations read from the data set TMP.PRIMES_SINISTRES_ANNEE.
+916         /**********************************************************************
+917         *   PRODUCT:   SAS
+918         *   VERSION:   9.4
+919         *   CREATOR:   External File Interface
+920         *   DATE:      01DEC26
+921         *   DESC:      Generated SAS Datastep Code
+922         *   TEMPLATE SOURCE:  (None Specified.)
+923         ***********************************************************************/
+924            data _null_;
+MPRINT(EXPORT):   data _null_;
+925            %let _EFIERR_ = 0; /* set the ERROR detection macro variable */
+926            %let _EFIREC_ = 0;     /* clear export record count macro variable */
+927            file '/home/<oda_user>/tmp_lakehouse/outputs/primes_sinistres_annee.csv' delimiter=',' DSD DROPOVER lrecl=32767;
+MPRINT(EXPORT):   file '/home/<oda_user>/tmp_lakehouse/outputs/primes_sinistres_annee.csv' delimiter=',' DSD DROPOVER lrecl=32767;
+928            if _n_ = 1 then        /* write column names or labels */
+929             do;
+MPRINT(EXPORT):   if _n_ = 1 then do;
+930               put
+931                  "product_code"
+932               ','
+933                  "annee"
+934               ','
+935                  "primes_emises"
+936               ','
+937                  "primes_encaissees"
+938               ','
+939                  "nb_sinistres"
+940               ','
+941                  "sinistres"
+942               ','
+                                                          Le Système SAS
+
+943                  "cumul_primes"
+944               ','
+945                  "cumul_sinistres"
+946               ','
+947                  "sp"
+948               ','
+949                  "sp_cumule"
+950               ;
+MPRINT(EXPORT):   put "product_code" ',' "annee" ',' "primes_emises" ',' "primes_encaissees" ',' "nb_sinistres" ',' "sinistres" ',' 
+"cumul_primes" ',' "cumul_sinistres" ',' "sp" ',' "sp_cumule" ;
+951             end;
+MPRINT(EXPORT):   end;
+952           set  _EXPORT_VIEW   end=EFIEOD;
+MPRINT(EXPORT):   set _EXPORT_VIEW end=EFIEOD;
+953               format product_code $10. ;
+MPRINT(EXPORT):   format product_code $10. ;
+954               format annee best32. ;
+MPRINT(EXPORT):   format annee best32. ;
+955               format primes_emises best32. ;
+MPRINT(EXPORT):   format primes_emises best32. ;
+956               format primes_encaissees best32. ;
+MPRINT(EXPORT):   format primes_encaissees best32. ;
+957               format nb_sinistres best32. ;
+MPRINT(EXPORT):   format nb_sinistres best32. ;
+958               format sinistres best32. ;
+MPRINT(EXPORT):   format sinistres best32. ;
+959               format cumul_primes best32. ;
+MPRINT(EXPORT):   format cumul_primes best32. ;
+960               format cumul_sinistres best32. ;
+MPRINT(EXPORT):   format cumul_sinistres best32. ;
+961               format sp best32. ;
+MPRINT(EXPORT):   format sp best32. ;
+962               format sp_cumule best32. ;
+MPRINT(EXPORT):   format sp_cumule best32. ;
+963             do;
+MPRINT(EXPORT):   do;
+964               EFIOUT + 1;
+MPRINT(EXPORT):   EFIOUT + 1;
+965               put product_code $ @;
+MPRINT(EXPORT):   put product_code $ @;
+966               put annee @;
+MPRINT(EXPORT):   put annee @;
+967               put primes_emises @;
+MPRINT(EXPORT):   put primes_emises @;
+968               put primes_encaissees @;
+MPRINT(EXPORT):   put primes_encaissees @;
+969               put nb_sinistres @;
+MPRINT(EXPORT):   put nb_sinistres @;
+970               put sinistres @;
+MPRINT(EXPORT):   put sinistres @;
+971               put cumul_primes @;
+MPRINT(EXPORT):   put cumul_primes @;
+972               put cumul_sinistres @;
+MPRINT(EXPORT):   put cumul_sinistres @;
+973               put sp @;
+MPRINT(EXPORT):   put sp @;
+974               put sp_cumule ;
+MPRINT(EXPORT):   put sp_cumule ;
+                                                          Le Système SAS
+
+975               ;
+MPRINT(EXPORT):   ;
+976             end;
+MPRINT(EXPORT):   end;
+977            if _ERROR_ then call symputx('_EFIERR_',1);  /* set ERROR detection macro variable */
+MPRINT(EXPORT):   if _ERROR_ then call symputx('_EFIERR_',1);
+978            if EFIEOD then call symputx('_EFIREC_',EFIOUT);
+MPRINT(EXPORT):   if EFIEOD then call symputx('_EFIREC_',EFIOUT);
+979            run;
+MPRINT(EXPORT):   run;
+
+NOTE: The file '/home/<oda_user>/tmp_lakehouse/outputs/primes_sinistres_annee.csv' is:
+      Nom du fichier=/home/<oda_user>/tmp_lakehouse/outputs/primes_sinistres_annee.csv,
+      Nom du propriétaire=<oda_user>,
+      Nom du groupe=oda,
+      Autorisation d'accès=-rw-r--r--,
+      Modifié(e) le=01 décembre 2026 21 h 35
+
+NOTE: 81 records were written to the file '/home/<oda_user>/tmp_lakehouse/outputs/primes_sinistres_annee.csv'.
+      The minimum record length was 47.
+      The maximum record length was 115.
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              10197.25k
+      OS Memory           34856.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        95  Switch Count  5
+      Page Faults                       0
+      Page Reclaims                     92
+      Page Swaps                        0
+      Voluntary Context Switches        18
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           24
+      
+NOTE: There were 80 observations read from the data set TMP.PRIMES_SINISTRES_ANNEE.
+NOTE: There were 80 observations read from the data set WORK._EXPORT_VIEW.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.01 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              10197.25k
+      OS Memory           34856.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        95  Switch Count  6
+      Page Faults                       0
+      Page Reclaims                     152
+      Page Swaps                        0
+      Voluntary Context Switches        22
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           24
+      
+
+80 records created in /home/<oda_user>/tmp_lakehouse/outputs/primes_sinistres_annee.csv from _EXPORT_VIEW.
+  
+                                                          Le Système SAS
+
+  
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.02 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.01 seconds
+      memory              10197.25k
+      OS Memory           35112.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        95  Switch Count  7
+      Page Faults                       0
+      Page Reclaims                     696
+      Page Swaps                        0
+      Voluntary Context Switches        89
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           72
+      
+NOTE: There were 80 observations read from the data set TMP.PRIMES_SINISTRES_ANNEE.
+NOTE: "/home/<oda_user>/tmp_lakehouse/outputs/primes_sinistres_annee.csv" file was successfully created.
+NOTE: PROCEDURE EXPORT a utilisé (Durée totale du traitement) :
+      real time           0.04 seconds
+      user cpu time       0.03 seconds
+      system cpu time     0.02 seconds
+      memory              10197.25k
+      OS Memory           35112.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        95  Switch Count  29
+      Page Faults                       0
+      Page Reclaims                     1376
+      Page Swaps                        0
+      Voluntary Context Switches        132
+      Involuntary Context Switches      1
+      Block Input Operations            0
+      Block Output Operations           80
+      
+
+MPRINT(EXPORT):    ;
+MPRINT(EXPORT):   data _export_view / view=_export_view;
+MPRINT(EXPORT):   set tmp.sp_rapport;
+MPRINT(EXPORT):   format _numeric_ best32.;
+MPRINT(EXPORT):   run;
+
+NOTE: DATA STEP view saved on file WORK._EXPORT_VIEW.
+NOTE: A stored DATA STEP view cannot run under a different operating system.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              884.09k
+      OS Memory           30128.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        96  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     112
+      Page Swaps                        0
+      Voluntary Context Switches        16
+      Involuntary Context Switches      0
+      Block Input Operations            0
+                                                          Le Système SAS
+
+      Block Output Operations           264
+      
+
+MPRINT(EXPORT):   proc export data=_export_view outfile="/home/<oda_user>/tmp_lakehouse/outputs/sp_rapport.csv" dbms=csv replace;
+MPRINT(EXPORT):   ADLM;
+MPRINT(EXPORT):   run;
+
+NOTE: Unable to open parameter catalog: SASUSER.PARMS.PARMS.SLIST in update mode. Temporary parameter values will be saved to 
+WORK.PARMS.PARMS.SLIST.
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              8921.21k
+      OS Memory           34084.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        97  Switch Count  5
+      Page Faults                       0
+      Page Reclaims                     68
+      Page Swaps                        0
+      Voluntary Context Switches        16
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           0
+      
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              9791.84k
+      OS Memory           34856.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        97  Switch Count  7
+      Page Faults                       0
+      Page Reclaims                     105
+      Page Swaps                        0
+      Voluntary Context Switches        14
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           8
+      
+NOTE: There were 5 observations read from the data set TMP.SP_RAPPORT.
+981         /**********************************************************************
+982         *   PRODUCT:   SAS
+983         *   VERSION:   9.4
+984         *   CREATOR:   External File Interface
+985         *   DATE:      01DEC26
+986         *   DESC:      Generated SAS Datastep Code
+987         *   TEMPLATE SOURCE:  (None Specified.)
+988         ***********************************************************************/
+989            data _null_;
+MPRINT(EXPORT):   data _null_;
+990            %let _EFIERR_ = 0; /* set the ERROR detection macro variable */
+991            %let _EFIREC_ = 0;     /* clear export record count macro variable */
+992            file '/home/<oda_user>/tmp_lakehouse/outputs/sp_rapport.csv' delimiter=',' DSD DROPOVER lrecl=32767;
+MPRINT(EXPORT):   file '/home/<oda_user>/tmp_lakehouse/outputs/sp_rapport.csv' delimiter=',' DSD DROPOVER lrecl=32767;
+993            if _n_ = 1 then        /* write column names or labels */
+994             do;
+                                                          Le Système SAS
+
+MPRINT(EXPORT):   if _n_ = 1 then do;
+995               put
+996                  "product_code"
+997               ','
+998                  "sp_2010"
+999               ','
+1000                 "sp_2011"
+1001              ','
+1002                 "sp_2012"
+1003              ','
+1004                 "sp_2013"
+1005              ','
+1006                 "sp_2014"
+1007              ','
+1008                 "sp_2015"
+1009              ','
+1010                 "sp_2016"
+1011              ','
+1012                 "sp_2017"
+1013              ','
+1014                 "sp_2018"
+1015              ','
+1016                 "sp_2019"
+1017              ','
+1018                 "sp_2020"
+1019              ','
+1020                 "sp_2021"
+1021              ','
+1022                 "sp_2022"
+1023              ','
+1024                 "sp_2023"
+1025              ','
+1026                 "sp_2024"
+1027              ','
+1028                 "sp_2025"
+1029              ;
+MPRINT(EXPORT):   put "product_code" ',' "sp_2010" ',' "sp_2011" ',' "sp_2012" ',' "sp_2013" ',' "sp_2014" ',' "sp_2015" ',' 
+"sp_2016" ',' "sp_2017" ',' "sp_2018" ',' "sp_2019" ',' "sp_2020" ',' "sp_2021" ',' "sp_2022" ',' "sp_2023" ',' "sp_2024" ',' 
+"sp_2025" ;
+1030            end;
+MPRINT(EXPORT):   end;
+1031          set  _EXPORT_VIEW   end=EFIEOD;
+MPRINT(EXPORT):   set _EXPORT_VIEW end=EFIEOD;
+1032              format product_code $10. ;
+MPRINT(EXPORT):   format product_code $10. ;
+1033              format sp_2010 best32. ;
+MPRINT(EXPORT):   format sp_2010 best32. ;
+1034              format sp_2011 best32. ;
+MPRINT(EXPORT):   format sp_2011 best32. ;
+1035              format sp_2012 best32. ;
+MPRINT(EXPORT):   format sp_2012 best32. ;
+1036              format sp_2013 best32. ;
+MPRINT(EXPORT):   format sp_2013 best32. ;
+1037              format sp_2014 best32. ;
+MPRINT(EXPORT):   format sp_2014 best32. ;
+1038              format sp_2015 best32. ;
+MPRINT(EXPORT):   format sp_2015 best32. ;
+1039              format sp_2016 best32. ;
+                                                          Le Système SAS
+
+MPRINT(EXPORT):   format sp_2016 best32. ;
+1040              format sp_2017 best32. ;
+MPRINT(EXPORT):   format sp_2017 best32. ;
+1041              format sp_2018 best32. ;
+MPRINT(EXPORT):   format sp_2018 best32. ;
+1042              format sp_2019 best32. ;
+MPRINT(EXPORT):   format sp_2019 best32. ;
+1043              format sp_2020 best32. ;
+MPRINT(EXPORT):   format sp_2020 best32. ;
+1044              format sp_2021 best32. ;
+MPRINT(EXPORT):   format sp_2021 best32. ;
+1045              format sp_2022 best32. ;
+MPRINT(EXPORT):   format sp_2022 best32. ;
+1046              format sp_2023 best32. ;
+MPRINT(EXPORT):   format sp_2023 best32. ;
+1047              format sp_2024 best32. ;
+MPRINT(EXPORT):   format sp_2024 best32. ;
+1048              format sp_2025 best32. ;
+MPRINT(EXPORT):   format sp_2025 best32. ;
+1049            do;
+MPRINT(EXPORT):   do;
+1050              EFIOUT + 1;
+MPRINT(EXPORT):   EFIOUT + 1;
+1051              put product_code $ @;
+MPRINT(EXPORT):   put product_code $ @;
+1052              put sp_2010 @;
+MPRINT(EXPORT):   put sp_2010 @;
+1053              put sp_2011 @;
+MPRINT(EXPORT):   put sp_2011 @;
+1054              put sp_2012 @;
+MPRINT(EXPORT):   put sp_2012 @;
+1055              put sp_2013 @;
+MPRINT(EXPORT):   put sp_2013 @;
+1056              put sp_2014 @;
+MPRINT(EXPORT):   put sp_2014 @;
+1057              put sp_2015 @;
+MPRINT(EXPORT):   put sp_2015 @;
+1058              put sp_2016 @;
+MPRINT(EXPORT):   put sp_2016 @;
+1059              put sp_2017 @;
+MPRINT(EXPORT):   put sp_2017 @;
+1060              put sp_2018 @;
+MPRINT(EXPORT):   put sp_2018 @;
+1061              put sp_2019 @;
+MPRINT(EXPORT):   put sp_2019 @;
+1062              put sp_2020 @;
+MPRINT(EXPORT):   put sp_2020 @;
+1063              put sp_2021 @;
+MPRINT(EXPORT):   put sp_2021 @;
+1064              put sp_2022 @;
+MPRINT(EXPORT):   put sp_2022 @;
+1065              put sp_2023 @;
+MPRINT(EXPORT):   put sp_2023 @;
+1066              put sp_2024 @;
+MPRINT(EXPORT):   put sp_2024 @;
+1067              put sp_2025 ;
+MPRINT(EXPORT):   put sp_2025 ;
+1068              ;
+                                                          Le Système SAS
+
+MPRINT(EXPORT):   ;
+1069            end;
+MPRINT(EXPORT):   end;
+1070           if _ERROR_ then call symputx('_EFIERR_',1);  /* set ERROR detection macro variable */
+MPRINT(EXPORT):   if _ERROR_ then call symputx('_EFIERR_',1);
+1071           if EFIEOD then call symputx('_EFIREC_',EFIOUT);
+MPRINT(EXPORT):   if EFIEOD then call symputx('_EFIREC_',EFIOUT);
+1072           run;
+MPRINT(EXPORT):   run;
+
+NOTE: The file '/home/<oda_user>/tmp_lakehouse/outputs/sp_rapport.csv' is:
+      Nom du fichier=/home/<oda_user>/tmp_lakehouse/outputs/sp_rapport.csv,
+      Nom du propriétaire=<oda_user>,
+      Nom du groupe=oda,
+      Autorisation d'accès=-rw-r--r--,
+      Modifié(e) le=01 décembre 2026 21 h 35
+
+NOTE: 6 records were written to the file '/home/<oda_user>/tmp_lakehouse/outputs/sp_rapport.csv'.
+      The minimum record length was 140.
+      The maximum record length was 260.
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              10222.12k
+      OS Memory           34856.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        97  Switch Count  5
+      Page Faults                       0
+      Page Reclaims                     107
+      Page Swaps                        0
+      Voluntary Context Switches        18
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           16
+      
+NOTE: There were 5 observations read from the data set TMP.SP_RAPPORT.
+NOTE: There were 5 observations read from the data set WORK._EXPORT_VIEW.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.01 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              10222.12k
+      OS Memory           34856.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        97  Switch Count  6
+      Page Faults                       0
+      Page Reclaims                     175
+      Page Swaps                        0
+      Voluntary Context Switches        23
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           24
+      
+
+5 records created in /home/<oda_user>/tmp_lakehouse/outputs/sp_rapport.csv from _EXPORT_VIEW.
+  
+  
+                                                          Le Système SAS
+
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.02 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.01 seconds
+      memory              10222.12k
+      OS Memory           35112.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        97  Switch Count  7
+      Page Faults                       0
+      Page Reclaims                     648
+      Page Swaps                        0
+      Voluntary Context Switches        89
+      Involuntary Context Switches      1
+      Block Input Operations            0
+      Block Output Operations           64
+      
+NOTE: There were 5 observations read from the data set TMP.SP_RAPPORT.
+NOTE: "/home/<oda_user>/tmp_lakehouse/outputs/sp_rapport.csv" file was successfully created.
+NOTE: PROCEDURE EXPORT a utilisé (Durée totale du traitement) :
+      real time           0.04 seconds
+      user cpu time       0.02 seconds
+      system cpu time     0.01 seconds
+      memory              10222.12k
+      OS Memory           35112.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        97  Switch Count  29
+      Page Faults                       0
+      Page Reclaims                     1262
+      Page Swaps                        0
+      Voluntary Context Switches        131
+      Involuntary Context Switches      2
+      Block Input Operations            0
+      Block Output Operations           72
+      
+
+MPRINT(EXPORT):    ;
+1073       %include "&root/programs/04_exposition_ae.sas";
+
+NOTE: There were 11033 observations read from the data set TMP.POLICIES.
+NOTE: The data set WORK._POL has 11033 observations and 11 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.00 seconds
+      memory              4587.59k
+      OS Memory           33220.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        98  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     784
+      Page Swaps                        0
+      Voluntary Context Switches        17
+      Involuntary Context Switches      1
+      Block Input Operations            0
+      Block Output Operations           2832
+      
+
+
+                                                          Le Système SAS
+
+NOTE: There were 11033 observations read from the data set WORK._POL.
+NOTE: There were 9928 observations read from the data set TMP.INSURED.
+NOTE: The data set WORK._POL_INS has 11033 observations and 13 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              4398.32k
+      OS Memory           33332.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        99  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     649
+      Page Swaps                        0
+      Voluntary Context Switches        17
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           3336
+      
+
+
+NOTE: There were 11033 observations read from the data set WORK._POL_INS.
+NOTE: The data set WORK._POL_INS has 11033 observations and 13 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.00 seconds
+      memory              4328.48k
+      OS Memory           32960.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        100  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     793
+      Page Swaps                        0
+      Voluntary Context Switches        11
+      Involuntary Context Switches      1
+      Block Input Operations            0
+      Block Output Operations           3336
+      
+
+
+NOTE: There were 142 observations read from the data set TMP.CLAIMS.
+NOTE: The data set WORK._DEATHS has 142 observations and 2 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.01 seconds
+      memory              1070.26k
+      OS Memory           30388.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        101  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     180
+      Page Swaps                        0
+      Voluntary Context Switches        17
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           280
+                                                          Le Système SAS
+
+      
+
+MPRINT(AGE):   age = year(debut) - year(birth_date) - ( month(debut) < month(birth_date) or (month(debut) = month(birth_date) and 
+day(debut) < day(birth_date)) );
+
+NOTE: Missing values were generated as a result of performing an operation on missing values.
+      Each place is given by: (Number of times) at (Line):(Column).
+      7886 à 1125:13   
+NOTE: There were 11033 observations read from the data set WORK._POL_INS.
+NOTE: There were 142 observations read from the data set WORK._DEATHS.
+NOTE: The data set WORK._SEGMENTS has 67243 observations and 8 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.04 seconds
+      user cpu time       0.05 seconds
+      system cpu time     0.00 seconds
+      memory              3922.14k
+      OS Memory           32692.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        102  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     518
+      Page Swaps                        0
+      Voluntary Context Switches        10
+      Involuntary Context Switches      1
+      Block Input Operations            0
+      Block Output Operations           10768
+      
+
+
+NOTE: There were 67243 observations read from the data set WORK._SEGMENTS.
+NOTE: The data set WORK._SEGMENTS has 67243 observations and 8 variables.
+NOTE: PROCEDURE SORT a utilisé (Durée totale du traitement) :
+      real time           0.03 seconds
+      user cpu time       0.02 seconds
+      system cpu time     0.01 seconds
+      memory              10942.14k
+      OS Memory           39428.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        103  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     2226
+      Page Swaps                        0
+      Voluntary Context Switches        11
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           10760
+      
+
+
+NOTE: There were 67243 observations read from the data set WORK._SEGMENTS.
+NOTE: There were 210 observations read from the data set TMP.MORTALITY.
+NOTE: The data set WORK._SEGMENTS_QX has 67243 observations and 10 variables.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.01 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.01 seconds
+      memory              3875.98k
+      OS Memory           32692.00k
+                                                          Le Système SAS
+
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        104  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     518
+      Page Swaps                        0
+      Voluntary Context Switches        18
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           12808
+      
+
+NOTE: Table TMP.EXPOSITION_AE created, with 182 rows and 8 columns.
+
+NOTE: Table TMP.AE_SYNTHESE created, with 17 rows and 5 columns.
+
+NOTE: PROCEDURE SQL a utilisé (Durée totale du traitement) :
+      real time           0.09 seconds
+      user cpu time       0.09 seconds
+      system cpu time     0.02 seconds
+      memory              19603.28k
+      OS Memory           47816.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        105  Switch Count  4
+      Page Faults                       0
+      Page Reclaims                     2426
+      Page Swaps                        0
+      Voluntary Context Switches        249
+      Involuntary Context Switches      2
+      Block Input Operations            0
+      Block Output Operations           5664
+      
+
+MPRINT(EXPORT):   data _export_view / view=_export_view;
+MPRINT(EXPORT):   set tmp.exposition_ae;
+MPRINT(EXPORT):   format _numeric_ best32.;
+MPRINT(EXPORT):   run;
+
+NOTE: DATA STEP view saved on file WORK._EXPORT_VIEW.
+NOTE: A stored DATA STEP view cannot run under a different operating system.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              882.28k
+      OS Memory           30128.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        106  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     112
+      Page Swaps                        0
+      Voluntary Context Switches        16
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           264
+      
+
+MPRINT(EXPORT):   proc export data=_export_view outfile="/home/<oda_user>/tmp_lakehouse/outputs/exposition_ae.csv" dbms=csv replace;
+MPRINT(EXPORT):   ADLM;
+                                                          Le Système SAS
+
+MPRINT(EXPORT):   run;
+
+NOTE: Unable to open parameter catalog: SASUSER.PARMS.PARMS.SLIST in update mode. Temporary parameter values will be saved to 
+WORK.PARMS.PARMS.SLIST.
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              8903.48k
+      OS Memory           34084.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        107  Switch Count  5
+      Page Faults                       0
+      Page Reclaims                     50
+      Page Swaps                        0
+      Voluntary Context Switches        16
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           0
+      
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.00 seconds
+      memory              9738.92k
+      OS Memory           34600.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        107  Switch Count  7
+      Page Faults                       0
+      Page Reclaims                     116
+      Page Swaps                        0
+      Voluntary Context Switches        14
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           8
+      
+NOTE: There were 182 observations read from the data set TMP.EXPOSITION_AE.
+1193        /**********************************************************************
+1194        *   PRODUCT:   SAS
+1195        *   VERSION:   9.4
+1196        *   CREATOR:   External File Interface
+1197        *   DATE:      01DEC26
+1198        *   DESC:      Generated SAS Datastep Code
+1199        *   TEMPLATE SOURCE:  (None Specified.)
+1200        ***********************************************************************/
+1201           data _null_;
+MPRINT(EXPORT):   data _null_;
+1202           %let _EFIERR_ = 0; /* set the ERROR detection macro variable */
+1203           %let _EFIREC_ = 0;     /* clear export record count macro variable */
+1204           file '/home/<oda_user>/tmp_lakehouse/outputs/exposition_ae.csv' delimiter=',' DSD DROPOVER lrecl=32767;
+MPRINT(EXPORT):   file '/home/<oda_user>/tmp_lakehouse/outputs/exposition_ae.csv' delimiter=',' DSD DROPOVER lrecl=32767;
+1205           if _n_ = 1 then        /* write column names or labels */
+1206            do;
+MPRINT(EXPORT):   if _n_ = 1 then do;
+1207              put
+1208                 "annee"
+1209              ','
+1210                 "sex"
+                                                          Le Système SAS
+
+1211              ','
+1212                 "tranche_age"
+1213              ','
+1214                 "nb_segments"
+1215              ','
+1216                 "exposition"
+1217              ','
+1218                 "deces_reels"
+1219              ','
+1220                 "deces_attendus"
+1221              ','
+1222                 "ratio_ae"
+1223              ;
+MPRINT(EXPORT):   put "annee" ',' "sex" ',' "tranche_age" ',' "nb_segments" ',' "exposition" ',' "deces_reels" ',' "deces_attendus" 
+',' "ratio_ae" ;
+1224            end;
+MPRINT(EXPORT):   end;
+1225          set  _EXPORT_VIEW   end=EFIEOD;
+MPRINT(EXPORT):   set _EXPORT_VIEW end=EFIEOD;
+1226              format annee best32. ;
+MPRINT(EXPORT):   format annee best32. ;
+1227              format sex $10. ;
+MPRINT(EXPORT):   format sex $10. ;
+1228              format tranche_age $5. ;
+MPRINT(EXPORT):   format tranche_age $5. ;
+1229              format nb_segments best32. ;
+MPRINT(EXPORT):   format nb_segments best32. ;
+1230              format exposition best32. ;
+MPRINT(EXPORT):   format exposition best32. ;
+1231              format deces_reels best32. ;
+MPRINT(EXPORT):   format deces_reels best32. ;
+1232              format deces_attendus best32. ;
+MPRINT(EXPORT):   format deces_attendus best32. ;
+1233              format ratio_ae best32. ;
+MPRINT(EXPORT):   format ratio_ae best32. ;
+1234            do;
+MPRINT(EXPORT):   do;
+1235              EFIOUT + 1;
+MPRINT(EXPORT):   EFIOUT + 1;
+1236              put annee @;
+MPRINT(EXPORT):   put annee @;
+1237              put sex $ @;
+MPRINT(EXPORT):   put sex $ @;
+1238              put tranche_age $ @;
+MPRINT(EXPORT):   put tranche_age $ @;
+1239              put nb_segments @;
+MPRINT(EXPORT):   put nb_segments @;
+1240              put exposition @;
+MPRINT(EXPORT):   put exposition @;
+1241              put deces_reels @;
+MPRINT(EXPORT):   put deces_reels @;
+1242              put deces_attendus @;
+MPRINT(EXPORT):   put deces_attendus @;
+1243              put ratio_ae ;
+MPRINT(EXPORT):   put ratio_ae ;
+1244              ;
+MPRINT(EXPORT):   ;
+1245            end;
+                                                          Le Système SAS
+
+MPRINT(EXPORT):   end;
+1246           if _ERROR_ then call symputx('_EFIERR_',1);  /* set ERROR detection macro variable */
+MPRINT(EXPORT):   if _ERROR_ then call symputx('_EFIERR_',1);
+1247           if EFIEOD then call symputx('_EFIREC_',EFIOUT);
+MPRINT(EXPORT):   if EFIEOD then call symputx('_EFIREC_',EFIOUT);
+1248           run;
+MPRINT(EXPORT):   run;
+
+NOTE: The file '/home/<oda_user>/tmp_lakehouse/outputs/exposition_ae.csv' is:
+      Nom du fichier=/home/<oda_user>/tmp_lakehouse/outputs/exposition_ae.csv,
+      Nom du propriétaire=<oda_user>,
+      Nom du groupe=oda,
+      Autorisation d'accès=-rw-r--r--,
+      Modifié(e) le=01 décembre 2026 21 h 35
+
+NOTE: 183 records were written to the file '/home/<oda_user>/tmp_lakehouse/outputs/exposition_ae.csv'.
+      The minimum record length was 49.
+      The maximum record length was 80.
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              10179.35k
+      OS Memory           34856.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        107  Switch Count  5
+      Page Faults                       0
+      Page Reclaims                     87
+      Page Swaps                        0
+      Voluntary Context Switches        18
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           24
+      
+NOTE: There were 182 observations read from the data set TMP.EXPOSITION_AE.
+NOTE: There were 182 observations read from the data set WORK._EXPORT_VIEW.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              10179.35k
+      OS Memory           34856.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        107  Switch Count  6
+      Page Faults                       0
+      Page Reclaims                     148
+      Page Swaps                        0
+      Voluntary Context Switches        22
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           32
+      
+
+182 records created in /home/<oda_user>/tmp_lakehouse/outputs/exposition_ae.csv from _EXPORT_VIEW.
+  
+  
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.02 seconds
+                                                          Le Système SAS
+
+      user cpu time       0.01 seconds
+      system cpu time     0.01 seconds
+      memory              10179.35k
+      OS Memory           35112.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        107  Switch Count  7
+      Page Faults                       0
+      Page Reclaims                     644
+      Page Swaps                        0
+      Voluntary Context Switches        88
+      Involuntary Context Switches      1
+      Block Input Operations            0
+      Block Output Operations           80
+      
+NOTE: There were 182 observations read from the data set TMP.EXPOSITION_AE.
+NOTE: "/home/<oda_user>/tmp_lakehouse/outputs/exposition_ae.csv" file was successfully created.
+NOTE: PROCEDURE EXPORT a utilisé (Durée totale du traitement) :
+      real time           0.04 seconds
+      user cpu time       0.03 seconds
+      system cpu time     0.01 seconds
+      memory              10179.35k
+      OS Memory           35112.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        107  Switch Count  29
+      Page Faults                       0
+      Page Reclaims                     1271
+      Page Swaps                        0
+      Voluntary Context Switches        132
+      Involuntary Context Switches      2
+      Block Input Operations            0
+      Block Output Operations           88
+      
+
+MPRINT(EXPORT):    ;
+MPRINT(EXPORT):   data _export_view / view=_export_view;
+MPRINT(EXPORT):   set tmp.ae_synthese;
+MPRINT(EXPORT):   format _numeric_ best32.;
+MPRINT(EXPORT):   run;
+
+NOTE: DATA STEP view saved on file WORK._EXPORT_VIEW.
+NOTE: A stored DATA STEP view cannot run under a different operating system.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              881.28k
+      OS Memory           29872.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        108  Switch Count  2
+      Page Faults                       0
+      Page Reclaims                     112
+      Page Swaps                        0
+      Voluntary Context Switches        16
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           264
+      
+
+                                                          Le Système SAS
+
+MPRINT(EXPORT):   proc export data=_export_view outfile="/home/<oda_user>/tmp_lakehouse/outputs/ae_synthese.csv" dbms=csv replace;
+MPRINT(EXPORT):   ADLM;
+MPRINT(EXPORT):   run;
+
+NOTE: Unable to open parameter catalog: SASUSER.PARMS.PARMS.SLIST in update mode. Temporary parameter values will be saved to 
+WORK.PARMS.PARMS.SLIST.
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.00 seconds
+      memory              8911.73k
+      OS Memory           33828.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        109  Switch Count  5
+      Page Faults                       0
+      Page Reclaims                     73
+      Page Swaps                        0
+      Voluntary Context Switches        16
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           0
+      
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.00 seconds
+      memory              9883.56k
+      OS Memory           34856.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        109  Switch Count  7
+      Page Faults                       0
+      Page Reclaims                     111
+      Page Swaps                        0
+      Voluntary Context Switches        14
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           8
+      
+NOTE: There were 17 observations read from the data set TMP.AE_SYNTHESE.
+1250        /**********************************************************************
+1251        *   PRODUCT:   SAS
+1252        *   VERSION:   9.4
+1253        *   CREATOR:   External File Interface
+1254        *   DATE:      01DEC26
+1255        *   DESC:      Generated SAS Datastep Code
+1256        *   TEMPLATE SOURCE:  (None Specified.)
+1257        ***********************************************************************/
+1258           data _null_;
+MPRINT(EXPORT):   data _null_;
+1259           %let _EFIERR_ = 0; /* set the ERROR detection macro variable */
+1260           %let _EFIREC_ = 0;     /* clear export record count macro variable */
+1261           file '/home/<oda_user>/tmp_lakehouse/outputs/ae_synthese.csv' delimiter=',' DSD DROPOVER lrecl=32767;
+MPRINT(EXPORT):   file '/home/<oda_user>/tmp_lakehouse/outputs/ae_synthese.csv' delimiter=',' DSD DROPOVER lrecl=32767;
+1262           if _n_ = 1 then        /* write column names or labels */
+1263            do;
+MPRINT(EXPORT):   if _n_ = 1 then do;
+1264              put
+1265                 "periode"
+                                                          Le Système SAS
+
+1266              ','
+1267                 "exposition"
+1268              ','
+1269                 "deces_reels"
+1270              ','
+1271                 "deces_attendus"
+1272              ','
+1273                 "ratio_ae"
+1274              ;
+MPRINT(EXPORT):   put "periode" ',' "exposition" ',' "deces_reels" ',' "deces_attendus" ',' "ratio_ae" ;
+1275            end;
+MPRINT(EXPORT):   end;
+1276          set  _EXPORT_VIEW   end=EFIEOD;
+MPRINT(EXPORT):   set _EXPORT_VIEW end=EFIEOD;
+1277              format periode $5. ;
+MPRINT(EXPORT):   format periode $5. ;
+1278              format exposition best32. ;
+MPRINT(EXPORT):   format exposition best32. ;
+1279              format deces_reels best32. ;
+MPRINT(EXPORT):   format deces_reels best32. ;
+1280              format deces_attendus best32. ;
+MPRINT(EXPORT):   format deces_attendus best32. ;
+1281              format ratio_ae best32. ;
+MPRINT(EXPORT):   format ratio_ae best32. ;
+1282            do;
+MPRINT(EXPORT):   do;
+1283              EFIOUT + 1;
+MPRINT(EXPORT):   EFIOUT + 1;
+1284              put periode $ @;
+MPRINT(EXPORT):   put periode $ @;
+1285              put exposition @;
+MPRINT(EXPORT):   put exposition @;
+1286              put deces_reels @;
+MPRINT(EXPORT):   put deces_reels @;
+1287              put deces_attendus @;
+MPRINT(EXPORT):   put deces_attendus @;
+1288              put ratio_ae ;
+MPRINT(EXPORT):   put ratio_ae ;
+1289              ;
+MPRINT(EXPORT):   ;
+1290            end;
+MPRINT(EXPORT):   end;
+1291           if _ERROR_ then call symputx('_EFIERR_',1);  /* set ERROR detection macro variable */
+MPRINT(EXPORT):   if _ERROR_ then call symputx('_EFIERR_',1);
+1292           if EFIEOD then call symputx('_EFIREC_',EFIOUT);
+MPRINT(EXPORT):   if EFIEOD then call symputx('_EFIREC_',EFIOUT);
+1293           run;
+MPRINT(EXPORT):   run;
+
+NOTE: The file '/home/<oda_user>/tmp_lakehouse/outputs/ae_synthese.csv' is:
+      Nom du fichier=/home/<oda_user>/tmp_lakehouse/outputs/ae_synthese.csv,
+      Nom du propriétaire=<oda_user>,
+      Nom du groupe=oda,
+      Autorisation d'accès=-rw-r--r--,
+      Modifié(e) le=01 décembre 2026 21 h 35
+
+NOTE: 18 records were written to the file '/home/<oda_user>/tmp_lakehouse/outputs/ae_synthese.csv'.
+      The minimum record length was 54.
+                                                          Le Système SAS
+
+      The maximum record length was 60.
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.01 seconds
+      memory              10251.92k
+      OS Memory           35108.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        109  Switch Count  5
+      Page Faults                       0
+      Page Reclaims                     84
+      Page Swaps                        0
+      Voluntary Context Switches        18
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           16
+      
+NOTE: There were 17 observations read from the data set TMP.AE_SYNTHESE.
+NOTE: There were 17 observations read from the data set WORK._EXPORT_VIEW.
+NOTE: DATA statement a utilisé (Durée totale du traitement) :
+      real time           0.00 seconds
+      user cpu time       0.00 seconds
+      system cpu time     0.01 seconds
+      memory              10251.92k
+      OS Memory           35108.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        109  Switch Count  6
+      Page Faults                       0
+      Page Reclaims                     146
+      Page Swaps                        0
+      Voluntary Context Switches        22
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           16
+      
+
+17 records created in /home/<oda_user>/tmp_lakehouse/outputs/ae_synthese.csv from _EXPORT_VIEW.
+  
+  
+NOTE: Affichage WORK._EXPORT_VIEW.VIEW a utilisé (Durée totale du traitement) :
+      real time           0.02 seconds
+      user cpu time       0.01 seconds
+      system cpu time     0.01 seconds
+      memory              10251.92k
+      OS Memory           35368.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        109  Switch Count  7
+      Page Faults                       0
+      Page Reclaims                     649
+      Page Swaps                        0
+      Voluntary Context Switches        89
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           56
+      
+NOTE: There were 17 observations read from the data set TMP.AE_SYNTHESE.
+NOTE: "/home/<oda_user>/tmp_lakehouse/outputs/ae_synthese.csv" file was successfully created.
+NOTE: PROCEDURE EXPORT a utilisé (Durée totale du traitement) :
+                                                          Le Système SAS
+
+      real time           0.04 seconds
+      user cpu time       0.02 seconds
+      system cpu time     0.01 seconds
+      memory              10251.92k
+      OS Memory           35368.00k
+      Timestamp           01/12/2026 08:35:25 PM
+      Step Count                        109  Switch Count  29
+      Page Faults                       0
+      Page Reclaims                     1284
+      Page Swaps                        0
+      Voluntary Context Switches        131
+      Involuntary Context Switches      0
+      Block Input Operations            0
+      Block Output Operations           72
+      
+
+MPRINT(EXPORT):    ;
+1294       
+1295       proc printto;                               /* log back to the Studio tab */
+1296       run;
+

@@ -1,0 +1,5 @@
+table,nb_lus,nb_rejetes,nb_retenus,ecart
+insured,10033,105,9928,0
+policies,11225,192,11033,0
+premiums,434364,10762,423602,0
+claims,148,6,142,0

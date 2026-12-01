@@ -7,6 +7,9 @@ __pycache__/
 
 # --- Data (generated, never versioned: regenerate with the generator) ---
 data/
+# SAS ODA download archive (its content is extracted into sas_legacy/outputs and logs)
+sas_legacy/*.zip
+sas_legacy/sas_results/
 
 # --- Spark / Delta local artifacts ---
 spark-warehouse/

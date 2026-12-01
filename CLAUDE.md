@@ -31,5 +31,7 @@ Python 3.12 · PySpark 4.1 · delta-spark 4.1 · Java 17 (inside Docker only; ho
 - NEVER modify `data/raw/` or `sas_legacy/outputs/` (golden data). Enforced by `.claude/settings.json`
   deny rules and the `.claude/hooks/guard_protected.py` hook.
 - Never commit data, secrets (`.env`, `.databrickscfg`) or tokens.
+  Single exception: `sas_legacy/outputs/` and `sas_legacy/logs/` ARE committed (small, 100 % synthetic
+  SAS reference outputs; CI cannot run SAS, so non-regression needs them in the repo).
 - Never invent actuarial reference numbers (e.g. mortality rates): download them from an official source.
 - Databricks: use Unity Catalog Volumes, not DBFS root.

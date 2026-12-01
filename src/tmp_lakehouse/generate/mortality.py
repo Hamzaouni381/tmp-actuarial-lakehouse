@@ -7,22 +7,13 @@ Run (inside Docker, needs Internet):
 from pathlib import Path
 
 from pyspark.sql import DataFrame, SparkSession
-from pyspark.sql.types import DecimalType, IntegerType, StringType, StructField, StructType
 
 from tmp_lakehouse.common.io import write_single_csv
+from tmp_lakehouse.common.schemas import MORTALITY_SCHEMA
 from tmp_lakehouse.generate.config import EXTERNAL_DIR, MORTALITY_FILE, RAW_DIR
 from tmp_lakehouse.generate.insee import download_dec6, parse_dec6
 
-# Explicit schema: qx as an exact decimal (5 digits = per 100 000), never inferred
-MORTALITY_SCHEMA = StructType(
-    [
-        StructField("source", StringType(), nullable=False),
-        StructField("period", StringType(), nullable=False),
-        StructField("sex", StringType(), nullable=False),
-        StructField("age", IntegerType(), nullable=False),
-        StructField("qx", DecimalType(8, 5), nullable=False),
-    ]
-)
+__all__ = ["MORTALITY_SCHEMA", "build_mortality_csv", "read_mortality"]
 
 
 def read_mortality(spark: SparkSession, path: Path) -> DataFrame:

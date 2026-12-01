@@ -10,7 +10,8 @@ Full roadmap: @docs/roadmap.md
 - Be direct: one clear recommendation, flag problems first.
 
 ## Stack (versions aligned with Databricks serverless)
-Python 3.12 · PySpark 4.1 · delta-spark 4.1 · Java 17 (inside Docker only; host Java 19 is incompatible) · uv · pytest + chispa · ruff
+Python 3.12 · PySpark 4.1.1 (pinned: delta-spark 4.1 is only compatible up to 4.1.1; 4.1.4 removed a
+class that `DeltaTable` needs) · delta-spark 4.1 · Java 17 (inside Docker only; host Java 19 is incompatible) · uv · pytest + chispa · ruff
 
 ## Commands (run from the repo root)
 - Build image (after changing dependencies): `docker compose build`

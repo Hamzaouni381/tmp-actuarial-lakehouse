@@ -40,7 +40,7 @@ Données : `insured`, `policies`, `premiums`, `claims`, `mortality_table`.
 | 1. Données synthétiques ✅ | Générateur PySpark (hasard par hash, broadcast join, window), seed, ~2 % de défauts + manifeste, table INSEE DEC6 2023-2025 | 5 CSV + tests d'invariants |
 | 2. SAS legacy ✅ | DATA step, PROC SQL, MERGE, RETAIN, PROC TRANSPOSE ; 4 programmes exécutés sur ODA (0 erreur, A/E = 0,786) | Programmes + sorties de référence + `docs/sas_logic.md` |
 | 3. Migration PySpark ✅ | Medallion, window functions, pivot, Delta MERGE ; table gold S/P en **Spark SQL** ; skill `/migrate-sas` ; totaux identiques à SAS (5 841 contrats, A/E = 0,7861), 100 % des défauts injectés traités | Pipeline local (`python -m tmp_lakehouse.pipeline`) + 71 tests |
-| 4. Non-régression | datacompy, tolérances, dates SAS (jours depuis 1960) | Rapport d'écarts : 0 écart inexpliqué |
+| 4. Non-régression ✅ | Comparateur Spark natif (façon datacompy, sans dépendance), tolérances, dates SAS (jours depuis 1960, négatives avant 1960) ; 8 tables, **0 écart** | `python -m tmp_lakehouse.quality` + tables `quality/` + 81 tests |
 | 5. Databricks | Unity Catalog, Volumes, Asset Bundle, Job multi-tâches ; exercice worktree | Job déployé et exécuté |
 | 6. Vitrine | CI, README bilingue, ADRs, ligne de CV | Repo public prêt |
 

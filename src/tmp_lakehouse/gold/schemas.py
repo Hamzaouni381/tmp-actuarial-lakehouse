@@ -11,10 +11,11 @@ from pyspark.sql.types import (
     StructType,
 )
 
-from tmp_lakehouse.common.schemas import AMOUNT, TOTAL
+from tmp_lakehouse.common.schemas import AMOUNT, MORTALITY_SCHEMA, TOTAL
 from tmp_lakehouse.common.schemas import struct as _schema
 
 STR, DATE, INT, LONG, DBL = StringType(), DateType(), IntegerType(), LongType(), DoubleType()
+QX = MORTALITY_SCHEMA["qx"].dataType  # same exact decimal as the life table
 
 # 02_inventaire.sas
 INVENTAIRE_DETAIL = _schema(
@@ -32,6 +33,21 @@ PRIMES_SINISTRES_ANNEE = _schema(
     ("product_code", STR), ("annee", INT), ("primes_emises", TOTAL),
     ("primes_encaissees", TOTAL), ("nb_sinistres", LONG), ("sinistres", TOTAL),
     ("cumul_primes", TOTAL), ("cumul_sinistres", TOTAL), ("sp", DBL), ("sp_cumule", DBL),
+)  # fmt: skip
+
+
+# 04_exposition_ae.sas
+EXPOSITION_SEGMENTS = _schema(
+    ("policy_id", STR), ("sex", STR), ("annee", INT), ("debut", DATE), ("fin", DATE),
+    ("age", INT), ("exposition", DBL), ("deces", INT), ("qx", QX), ("deces_attendus", DBL),
+)  # fmt: skip
+EXPOSITION_AE = _schema(
+    ("annee", INT), ("sex", STR), ("tranche_age", STR), ("nb_segments", LONG),
+    ("exposition", DBL), ("deces_reels", LONG), ("deces_attendus", DBL), ("ratio_ae", DBL),
+)  # fmt: skip
+AE_SYNTHESE = _schema(
+    ("periode", STR), ("exposition", DBL), ("deces_reels", LONG), ("deces_attendus", DBL),
+    ("ratio_ae", DBL),
 )  # fmt: skip
 
 

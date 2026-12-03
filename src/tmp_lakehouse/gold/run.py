@@ -4,7 +4,7 @@ from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 
 from tmp_lakehouse.common.config import PipelineConfig
-from tmp_lakehouse.common.tables import overwrite_table, read_table
+from tmp_lakehouse.common.tables import location, overwrite_table, read_table
 from tmp_lakehouse.gold.base import policies_with_insured_and_death
 from tmp_lakehouse.gold.exposition_ae import ae_synthese, exposition_ae, exposition_segments
 from tmp_lakehouse.gold.inventaire import inventaire_detail, inventaire_synthese
@@ -17,13 +17,12 @@ class MissingQxError(ValueError):
 
 def run_gold(spark: SparkSession, cfg: PipelineConfig) -> dict[str, object]:
     """silver -> gold. Returns the key figures, to compare with the SAS run."""
-    root = cfg.lakehouse_dir
 
     def silver(name: str):
-        return read_table(spark, root, "silver", name)
+        return read_table(spark, cfg, "silver", name)
 
     def write(df, name: str) -> None:
-        overwrite_table(df, root, "gold", name)
+        overwrite_table(df, cfg, "gold", name)
 
     base = policies_with_insured_and_death(silver("policies"), silver("insured"), silver("claims"))
 
@@ -38,7 +37,7 @@ def run_gold(spark: SparkSession, cfg: PipelineConfig) -> dict[str, object]:
 
     # 02_inventaire.sas
     write(inventaire_detail(base, cfg.valuation_date), "inventaire_detail")
-    detail = read_table(spark, root, "gold", "inventaire_detail")  # what was written
+    detail = read_table(spark, cfg, "gold", "inventaire_detail")  # what was written
     write(inventaire_synthese(detail), "inventaire_synthese")
 
     # 03_primes_sinistres.sas (Spark SQL + pivot)
@@ -46,15 +45,15 @@ def run_gold(spark: SparkSession, cfg: PipelineConfig) -> dict[str, object]:
         primes_sinistres_annee(spark, silver("premiums"), silver("policies"), silver("claims")),
         "primes_sinistres_annee",
     )
-    ps = read_table(spark, root, "gold", "primes_sinistres_annee")
+    ps = read_table(spark, cfg, "gold", "primes_sinistres_annee")
     write(sp_rapport(ps), "sp_rapport")
 
     # 04_exposition_ae.sas
     write(segments_df, "exposition_segments")
-    segments = read_table(spark, root, "gold", "exposition_segments")
+    segments = read_table(spark, cfg, "gold", "exposition_segments")
     write(exposition_ae(segments), "exposition_ae")
     write(ae_synthese(segments), "ae_synthese")
-    ae_total = read_table(spark, root, "gold", "ae_synthese").filter("periode = 'TOTAL'").first()
+    ae_total = read_table(spark, cfg, "gold", "ae_synthese").filter("periode = 'TOTAL'").first()
 
     inv = detail.agg(
         F.count("*").alias("n"), F.sum("capital_sous_risque").alias("capitaux")
@@ -87,7 +86,7 @@ def _rounded(value: float | None, digits: int) -> float | None:
 
 
 def report_gold(figures: dict[str, object], cfg: PipelineConfig) -> str:
-    lines = [f"Gold written to {cfg.lakehouse_dir / 'gold'}. Key figures:"]
+    lines = [f"Gold written to {location(cfg, 'gold')}. Key figures:"]
     lines += [
         f"  {name:<24} {'n/a' if value is None else format(value, ','):>18}"
         for name, value in figures.items()

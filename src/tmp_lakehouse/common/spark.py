@@ -1,16 +1,27 @@
-"""Single place that builds the local SparkSession with Delta Lake enabled."""
+"""Single place that provides the SparkSession: local (Docker) or Databricks."""
 
 import os
 
-from delta import configure_spark_with_delta_pip
 from pyspark.sql import SparkSession
 
 
-def get_spark(app_name: str = "tmp-lakehouse") -> SparkSession:
-    """Return a local SparkSession with Delta Lake enabled.
+def on_databricks() -> bool:
+    """Databricks sets this variable on every cluster and serverless task."""
+    return "DATABRICKS_RUNTIME_VERSION" in os.environ
 
-    On Databricks this is not needed: the platform provides `spark` with Delta built in.
+
+def get_spark(app_name: str = "tmp-lakehouse") -> SparkSession:
+    """Return the SparkSession.
+
+    On Databricks the platform already runs Spark with Delta and Unity Catalog: reuse it
+    (serverless forbids sparkContext and most configs, so touch nothing).
+    Locally: build a 2-thread SparkSession with Delta Lake enabled.
     """
+    if on_databricks():
+        return SparkSession.builder.getOrCreate()
+
+    from delta import configure_spark_with_delta_pip  # local only (delta-spark package)
+
     builder = (
         SparkSession.builder.master("local[2]")  # 2 CPU threads, no cluster
         .appName(app_name)

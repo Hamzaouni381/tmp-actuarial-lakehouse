@@ -13,7 +13,7 @@ from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
 from tmp_lakehouse.common.config import PipelineConfig
-from tmp_lakehouse.common.tables import merge_table, overwrite_table, read_table
+from tmp_lakehouse.common.tables import location, merge_table, overwrite_table, read_table
 from tmp_lakehouse.silver import schemas
 from tmp_lakehouse.silver.rules import (
     check_coverage,
@@ -146,9 +146,8 @@ def assert_volumes_balance(volumes: DataFrame) -> None:
 
 def run_silver(spark: SparkSession, cfg: PipelineConfig) -> list[dict]:
     """bronze -> silver. Returns the volume control rows (for the summary)."""
-    root = cfg.lakehouse_dir
     bronze = {
-        name: read_table(spark, root, "bronze", name)
+        name: read_table(spark, cfg, "bronze", name)
         for name in (*CHECKED_TABLES, "mortality_table")
     }
     silver = build_silver(bronze)
@@ -158,23 +157,23 @@ def run_silver(spark: SparkSession, cfg: PipelineConfig) -> list[dict]:
     assert_volumes_balance(volume_control(bronze, silver.entities(), silver.rejets))
 
     for name, df in silver.entities().items():
-        merge_table(df, root, "silver", name, SILVER_KEYS[name])
+        merge_table(df, cfg, "silver", name, SILVER_KEYS[name])
     # The quarantine is the report of THIS run: replaced, not merged
-    overwrite_table(silver.rejets, root, "silver", "rejets")
+    overwrite_table(silver.rejets, cfg, "silver", "rejets")
 
     # 2. Check AGAIN on what was really WRITTEN (a MERGE bug would show here), then
     #    persist the report
-    written = {name: read_table(spark, root, "silver", name) for name in CHECKED_TABLES}
-    volumes = volume_control(bronze, written, read_table(spark, root, "silver", "rejets"))
+    written = {name: read_table(spark, cfg, "silver", name) for name in CHECKED_TABLES}
+    volumes = volume_control(bronze, written, read_table(spark, cfg, "silver", "rejets"))
     rows = [r.asDict() for r in volumes.orderBy("table").collect()]
     assert_volumes_balance(volumes)
-    overwrite_table(volumes, root, "silver", "controle_volumes")
+    overwrite_table(volumes, cfg, "silver", "controle_volumes")
     return rows
 
 
 def report_silver(volumes: list[dict], cfg: PipelineConfig) -> str:
     lines = [
-        f"Silver written to {cfg.lakehouse_dir / 'silver'}. Volume control:",
+        f"Silver written to {location(cfg, 'silver')}. Volume control:",
         f"  {'table':<10} {'nb_lus':>9} {'nb_rejetes':>11} {'nb_retenus':>11} {'ecart':>6}",
     ]
     lines += [

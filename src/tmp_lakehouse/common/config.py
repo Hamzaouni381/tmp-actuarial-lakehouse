@@ -18,6 +18,9 @@ class PipelineConfig:
     raw_dir: Path = Path("data/raw")  # input CSV files (read-only)
     lakehouse_dir: Path = Path("data/lakehouse")  # Delta tables: <layer>/<table>
     sas_outputs_dir: Path = Path("sas_legacy/outputs")  # SAS reference results (read-only)
+    # None = local Delta directories under lakehouse_dir; set (e.g. "workspace") = Unity
+    # Catalog tables <catalog>.<layer>.<table> on Databricks
+    catalog: str | None = None
 
     @property
     def years(self) -> list[int]:

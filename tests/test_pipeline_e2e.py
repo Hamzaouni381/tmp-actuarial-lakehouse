@@ -41,7 +41,7 @@ def e2e(spark, small_cfg, fake_mortality, tmp_path_factory):
 
 
 def _silver(spark, cfg, name):
-    return read_table(spark, cfg.lakehouse_dir, "silver", name)
+    return read_table(spark, cfg, "silver", name)
 
 
 def test_volumes_balance(e2e):
@@ -84,9 +84,7 @@ def test_gold_is_consistent_with_silver(spark, e2e):
     claims = _silver(spark, cfg, "claims").count()
     policies = _silver(spark, cfg, "policies").count()
     ae_total = (
-        read_table(spark, cfg.lakehouse_dir, "gold", "ae_synthese")
-        .filter(F.col("periode") == "TOTAL")
-        .first()
+        read_table(spark, cfg, "gold", "ae_synthese").filter(F.col("periode") == "TOTAL").first()
     )
     # Every valid claim is a death inside an observed segment: actual deaths = claims
     assert ae_total["deces_reels"] == claims == first.gold["nombre de sinistres"]

@@ -191,7 +191,7 @@ def test_unbalanced_volumes_stop_the_job(spark):
 def test_a_failed_volume_control_writes_nothing(spark, bronze, tmp_path, monkeypatch):
     """The check runs BEFORE the writes: silver is never left with unchecked data."""
     for name, df in bronze.items():
-        overwrite_table(df, tmp_path, "bronze", name)
+        overwrite_table(df, PipelineConfig(lakehouse_dir=tmp_path), "bronze", name)
     unbalanced = spark.createDataFrame([("insured", 10, 1, 8, 1)], schemas.CONTROLE_VOLUMES)
     monkeypatch.setattr(build, "volume_control", lambda *args: unbalanced)
 

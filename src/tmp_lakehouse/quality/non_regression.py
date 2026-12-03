@@ -158,7 +158,7 @@ def run_check(spark: SparkSession, check: Check, cfg: PipelineConfig) -> DataFra
     (rejets has the raw line as JSON, for instance).
     """
     sas = read_sas_csv(spark, cfg.sas_outputs_dir / f"{check.name}.csv")
-    spark_df = read_table(spark, cfg.lakehouse_dir, check.layer, check.name)
+    spark_df = read_table(spark, cfg, check.layer, check.name)
     if check.count_duplicates:
         sas = _counted(sas, check.keys)
         spark_df = _counted(spark_df, check.keys)
@@ -174,9 +174,7 @@ def run_non_regression(spark: SparkSession, cfg: PipelineConfig) -> list[dict]:
         result = run_check(spark, check, cfg)
         summaries.append(summarize(check.name, result))
         parts.append(details(check.name, result, check.keys))
-    overwrite_table(
-        all_details(spark, parts), cfg.lakehouse_dir, "quality", "non_regression_details"
-    )
+    overwrite_table(all_details(spark, parts), cfg, "quality", "non_regression_details")
     return summaries
 
 

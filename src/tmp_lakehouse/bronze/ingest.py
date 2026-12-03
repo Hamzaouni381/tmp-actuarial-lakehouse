@@ -18,7 +18,7 @@ from pyspark.sql import functions as F
 from pyspark.sql.types import StringType, StructField, StructType
 
 from tmp_lakehouse.common.config import PipelineConfig
-from tmp_lakehouse.common.tables import overwrite_table, read_table
+from tmp_lakehouse.common.tables import location, overwrite_table, read_table
 
 # Expected header of each raw file (docs/data_model.md), in file order
 RAW_COLUMNS: dict[str, tuple[str, ...]] = {
@@ -65,17 +65,27 @@ def ingest_csv(spark: SparkSession, path: Path, columns: Sequence[str]) -> DataF
     )
 
 
-def run_bronze(spark: SparkSession, cfg: PipelineConfig) -> dict[str, int]:
-    """Ingest every raw file into bronze (overwrite = new Delta version). Returns row counts."""
+def run_bronze(
+    spark: SparkSession, cfg: PipelineConfig, tables: Sequence[str] | None = None
+) -> dict[str, int]:
+    """Ingest raw files into bronze (overwrite = new Delta version). Returns row counts.
+
+    `tables`: a subset (the Databricks Job runs one task per file, in parallel); None = all.
+    """
+    unknown = set(tables or ()) - RAW_COLUMNS.keys()
+    if unknown:
+        raise ValueError(f"unknown raw tables {sorted(unknown)}, expected {list(RAW_COLUMNS)}")
     counts: dict[str, int] = {}
     for name, columns in RAW_COLUMNS.items():
+        if tables is not None and name not in tables:
+            continue
         df = ingest_csv(spark, cfg.raw_dir / f"{name}.csv", columns)
-        overwrite_table(df, cfg.lakehouse_dir, "bronze", name)
-        counts[name] = read_table(spark, cfg.lakehouse_dir, "bronze", name).count()
+        overwrite_table(df, cfg, "bronze", name)
+        counts[name] = read_table(spark, cfg, "bronze", name).count()
     return counts
 
 
 def report_bronze(counts: dict[str, int], cfg: PipelineConfig) -> str:
-    lines = [f"Bronze written to {cfg.lakehouse_dir / 'bronze'}:"]
+    lines = [f"Bronze written to {location(cfg, 'bronze')}:"]
     lines += [f"  {name:<16} {n:>9,} rows" for name, n in counts.items()]
     return "\n".join(lines)

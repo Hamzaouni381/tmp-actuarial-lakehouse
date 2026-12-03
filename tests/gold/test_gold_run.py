@@ -20,9 +20,9 @@ def test_empty_portfolio(spark, tmp_path):
         "claims": schemas.CLAIMS,
         "mortality": MORTALITY_SCHEMA,
     }
-    for name, schema in empty.items():
-        overwrite_table(spark.createDataFrame([], schema), tmp_path, "silver", name)
     cfg = PipelineConfig(lakehouse_dir=tmp_path)
+    for name, schema in empty.items():
+        overwrite_table(spark.createDataFrame([], schema), cfg, "silver", name)
 
     figures = run_gold(spark, cfg)
 

@@ -17,6 +17,9 @@ metastore_db/
 derby.log
 *.crc
 
+# --- Personal documents: never versioned (a payslip PDF was once committed by `git add -A`) ---
+*.pdf
+
 # --- Secrets ---
 .env
 .databrickscfg

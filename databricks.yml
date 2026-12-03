@@ -1,0 +1,137 @@
+# Databricks Asset Bundle: the whole Databricks side of the project, as code.
+#   databricks bundle validate   -> check this file
+#   databricks bundle deploy     -> build the wheel, create schemas + volume + job
+#   databricks bundle run tmp_lakehouse   -> run the job and wait for the result
+# No workspace host here (public repo): the CLI takes it from the local profile
+# (~/.databrickscfg, never committed), e.g. `-p <profile>` or DATABRICKS_CONFIG_PROFILE.
+
+bundle:
+  name: tmp_lakehouse
+
+variables:
+  catalog:
+    description: Unity Catalog catalog of the lakehouse (Free Edition provides `workspace`)
+    default: workspace
+
+artifacts:
+  wheel:
+    type: whl
+    build: uv build --wheel
+    path: .
+
+targets:
+  dev:
+    default: true
+
+resources:
+  # One schema per medallion layer, + `landing` for the input files
+  schemas:
+    landing:
+      catalog_name: ${var.catalog}
+      name: landing
+      comment: Input files (raw CSV extracts, SAS reference outputs) in the `files` volume
+    bronze:
+      catalog_name: ${var.catalog}
+      name: bronze
+      comment: Raw extracts as text + ingestion metadata (overwrite, full snapshot)
+    silver:
+      catalog_name: ${var.catalog}
+      name: silver
+      comment: Typed, deduplicated, validated entities (MERGE) + rejets + controle_volumes
+    gold:
+      catalog_name: ${var.catalog}
+      name: gold
+      comment: Actuarial indicators migrated from the SAS programs (overwrite)
+    quality:
+      catalog_name: ${var.catalog}
+      name: quality
+      comment: Non-regression report, Spark vs SAS reference outputs
+
+  volumes:
+    files:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.landing.name}
+      name: files
+      volume_type: MANAGED
+      comment: raw/ = CSV extracts, sas_outputs/ = SAS reference results
+
+  jobs:
+    tmp_lakehouse:
+      name: tmp-lakehouse-pipeline
+      description: >
+        Legacy SAS actuarial chain (Temporary Death) migrated to Spark:
+        bronze (one task per file, in parallel) -> silver -> gold -> SAS non-regression.
+      max_concurrent_runs: 1
+      schedule: # daily at 6:00, paused: runs only on demand for this portfolio project
+        quartz_cron_expression: "0 0 6 * * ?"
+        timezone_id: Europe/Paris
+        pause_status: PAUSED
+
+      environments: # serverless: Python 3.12 + our wheel (no pyspark: the platform's)
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              - ./dist/*.whl
+
+      tasks:
+        - task_key: bronze_insured
+          environment_key: default
+          python_wheel_task: &bronze
+            package_name: tmp_lakehouse
+            entry_point: tmp-lakehouse
+            parameters: [bronze, --table, insured, --catalog, "${var.catalog}",
+                         --raw-dir, "/Volumes/${var.catalog}/landing/files/raw"]
+        - task_key: bronze_policies
+          environment_key: default
+          python_wheel_task:
+            <<: *bronze
+            parameters: [bronze, --table, policies, --catalog, "${var.catalog}",
+                         --raw-dir, "/Volumes/${var.catalog}/landing/files/raw"]
+        - task_key: bronze_premiums
+          environment_key: default
+          python_wheel_task:
+            <<: *bronze
+            parameters: [bronze, --table, premiums, --catalog, "${var.catalog}",
+                         --raw-dir, "/Volumes/${var.catalog}/landing/files/raw"]
+        - task_key: bronze_claims
+          environment_key: default
+          python_wheel_task:
+            <<: *bronze
+            parameters: [bronze, --table, claims, --catalog, "${var.catalog}",
+                         --raw-dir, "/Volumes/${var.catalog}/landing/files/raw"]
+        - task_key: bronze_mortality_table
+          environment_key: default
+          python_wheel_task:
+            <<: *bronze
+            parameters: [bronze, --table, mortality_table, --catalog, "${var.catalog}",
+                         --raw-dir, "/Volumes/${var.catalog}/landing/files/raw"]
+
+        - task_key: silver
+          depends_on:
+            - task_key: bronze_insured
+            - task_key: bronze_policies
+            - task_key: bronze_premiums
+            - task_key: bronze_claims
+            - task_key: bronze_mortality_table
+          environment_key: default
+          python_wheel_task:
+            <<: *bronze
+            parameters: [silver, --catalog, "${var.catalog}"]
+
+        - task_key: gold
+          depends_on:
+            - task_key: silver
+          environment_key: default
+          python_wheel_task:
+            <<: *bronze
+            parameters: [gold, --catalog, "${var.catalog}"]
+
+        - task_key: non_regression
+          depends_on:
+            - task_key: gold
+          environment_key: default
+          python_wheel_task:
+            <<: *bronze
+            parameters: [quality, --catalog, "${var.catalog}",
+                         --sas-dir, "/Volumes/${var.catalog}/landing/files/sas_outputs"]

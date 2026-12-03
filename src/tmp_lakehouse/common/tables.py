@@ -15,7 +15,7 @@ from pathlib import Path
 from delta.tables import DeltaTable
 from pyspark.sql import DataFrame, SparkSession
 
-LAYERS = ("bronze", "silver", "gold")
+LAYERS = ("bronze", "silver", "gold", "quality")  # quality: non-regression reports
 
 
 def table_path(root: Path, layer: str, name: str) -> str:

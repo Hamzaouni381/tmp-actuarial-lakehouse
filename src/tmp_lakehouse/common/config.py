@@ -17,6 +17,7 @@ class PipelineConfig:
     last_year: int = 2025  # last calendar year of exposure (SAS &last_year)
     raw_dir: Path = Path("data/raw")  # input CSV files (read-only)
     lakehouse_dir: Path = Path("data/lakehouse")  # Delta tables: <layer>/<table>
+    sas_outputs_dir: Path = Path("sas_legacy/outputs")  # SAS reference results (read-only)
 
     @property
     def years(self) -> list[int]:

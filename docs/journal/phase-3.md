@@ -68,6 +68,19 @@ Le skill Claude Code **`/migrate-sas`** (`.claude/skills/migrate-sas/SKILL.md`) 
 - **Tolérances** : SAS additionne en `double` (`63076.7200000001`), Spark en décimal exact (`63076.72`). Les ratios diffèrent à la 15e décimale.
 - **Dates** : `inventaire_detail.csv` contient des nombres SAS (jours depuis le 01/01/1960) ; Spark garde de vraies dates.
 - `rejets` : comparer `(table, row_id, reason)` ; la quarantaine Spark contient en plus la ligne brute en JSON.
+- **Écarts connus avec SAS** (relevés par la revue de code ; aucun ne se produit dans nos données, à surveiller si la phase 4 trouve un écart) :
+  | Cas | SAS | Spark |
+  |---|---|---|
+  | Identifiant parent vide (`policy_id` blanc dans les deux fichiers) | `MERGE BY` associe deux blancs | une jointure `=` n'associe jamais deux null → `ORPHAN_*` |
+  | Montant hors `Decimal(14,2)` (plus de 12 chiffres, ou 3 décimales) | gardé tel quel (`double`) | null → ligne rejetée, ou arrondi au centime |
+  | Date sans zéro (`5/3/1985`, `2020-1-2`) | lue par `ddmmyy10.` / `yymmdd10.` | probablement refusée par les formats stricts `dd/MM/yyyy`, `yyyy-MM-dd` |
+
+## Revue de code de fin de phase
+`/code-review` a relevé 9 points. Les corrections :
+- **Données personnelles** : un PDF personnel avait été commité par un `git add -A`. Il a été effacé de **tout l'historique** avant le moindre push (`git filter-branch`), et `*.pdf` est ignoré. Leçon : préférer `git add <fichiers>` à `git add -A`, et relire `git status` avant chaque commit.
+- **Contrôle des volumes avant l'écriture** : s'il échoue, le silver reste intact (avant, les tables étaient déjà écrites). Le contrôle de la table de mortalité passe lui aussi avant toute écriture gold.
+- **`sp_rapport`** : une colonne par année **présente dans les données**, comme `PROC TRANSPOSE`, et non plus seulement 2010-2025.
+- **Portefeuille vide** : les chiffres manquants s'affichent `n/a` au lieu de faire planter le résumé.
 
 ## Auto-test d'entretien
 Réponds à voix haute AVANT d'ouvrir la réponse.

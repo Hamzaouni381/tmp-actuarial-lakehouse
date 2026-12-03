@@ -153,19 +153,23 @@ def run_silver(spark: SparkSession, cfg: PipelineConfig) -> list[dict]:
     }
     silver = build_silver(bronze)
 
+    # 1. Check BEFORE writing: a failed control must leave the silver tables untouched,
+    #    otherwise any later reader (gold run alone, an analyst) would see unchecked data
+    assert_volumes_balance(volume_control(bronze, silver.entities(), silver.rejets))
+
     for name, df in silver.entities().items():
         merge_table(df, root, "silver", name, SILVER_KEYS[name])
     # The quarantine is the report of THIS run: replaced, not merged
     overwrite_table(silver.rejets, root, "silver", "rejets")
 
-    # Count what was really WRITTEN, not what we think we wrote
+    # 2. Check AGAIN on what was really WRITTEN (a MERGE bug would show here), then
+    #    persist the report
     written = {name: read_table(spark, root, "silver", name) for name in CHECKED_TABLES}
     volumes = volume_control(bronze, written, read_table(spark, root, "silver", "rejets"))
-    overwrite_table(volumes, root, "silver", "controle_volumes")
-
-    volumes = read_table(spark, root, "silver", "controle_volumes")
+    rows = [r.asDict() for r in volumes.orderBy("table").collect()]
     assert_volumes_balance(volumes)
-    return [r.asDict() for r in volumes.orderBy("table").collect()]
+    overwrite_table(volumes, root, "silver", "controle_volumes")
+    return rows
 
 
 def report_silver(volumes: list[dict], cfg: PipelineConfig) -> str:

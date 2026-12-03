@@ -73,7 +73,7 @@ def test_primes_sinistres_annee(spark, ps):
 
 
 def test_sp_rapport_pivot(spark, ps):
-    years = [2020, 2021, 2022, 2023]
+    years = [2020, 2021, 2022, 2023]  # every year present in the data, nothing configured
     expected = spark.createDataFrame(
         [
             # 2022: no row for TMP05 -> NULL ; 2023: premiums = 0 -> sp NULL
@@ -82,8 +82,20 @@ def test_sp_rapport_pivot(spark, ps):
         ],
         gold_schemas.sp_rapport_schema(years),
     )
-    got = sp_rapport(ps, years)
+    got = sp_rapport(ps)
     assert got.columns == ["product_code", "sp_2020", "sp_2021", "sp_2022", "sp_2023"]
     assert_approx_df_equality(
         got, expected, precision=1e-9, ignore_row_order=True, ignore_nullable=True
     )
+
+
+def test_sp_rapport_keeps_years_outside_the_exposure_range(spark):
+    """SAS PROC TRANSPOSE makes a column for every year in the data, e.g. 2009."""
+    ps = spark.createDataFrame(
+        [
+            ("TMP05", 2009, D("10.00"), D("10.00"), 0, D("0.00"), D("10.00"), D("0.00"), 0.0, 0.0),
+            ("TMP05", 2026, D("10.00"), D("10.00"), 1, D("5.00"), D("20.00"), D("5.00"), 0.5, 0.25),
+        ],  # fmt: skip
+        gold_schemas.PRIMES_SINISTRES_ANNEE,
+    )
+    assert sp_rapport(ps).columns == ["product_code", "sp_2009", "sp_2026"]

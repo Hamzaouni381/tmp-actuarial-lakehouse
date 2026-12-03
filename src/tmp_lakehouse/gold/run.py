@@ -11,6 +11,10 @@ from tmp_lakehouse.gold.inventaire import inventaire_detail, inventaire_synthese
 from tmp_lakehouse.gold.primes_sinistres import primes_sinistres_annee, sp_rapport
 
 
+class MissingQxError(ValueError):
+    pass
+
+
 def run_gold(spark: SparkSession, cfg: PipelineConfig) -> dict[str, object]:
     """silver -> gold. Returns the key figures, to compare with the SAS run."""
     root = cfg.lakehouse_dir
@@ -23,6 +27,15 @@ def run_gold(spark: SparkSession, cfg: PipelineConfig) -> dict[str, object]:
 
     base = policies_with_insured_and_death(silver("policies"), silver("insured"), silver("claims"))
 
+    # Checked FIRST, before any gold write: if the life table has a hole, no gold table
+    # is replaced, so gold never mixes tables from two different runs.
+    segments_df = exposition_segments(
+        base, silver("mortality"), cfg.valuation_date, cfg.first_year, cfg.last_year
+    )
+    missing_qx = segments_df.filter(F.col("qx").isNull()).count()
+    if missing_qx:  # SAS: put 'ERROR: no qx for ' sex= age=;
+        raise MissingQxError(f"{missing_qx} exposure segments have no qx in the mortality table")
+
     # 02_inventaire.sas
     write(inventaire_detail(base, cfg.valuation_date), "inventaire_detail")
     detail = read_table(spark, root, "gold", "inventaire_detail")  # what was written
@@ -34,17 +47,11 @@ def run_gold(spark: SparkSession, cfg: PipelineConfig) -> dict[str, object]:
         "primes_sinistres_annee",
     )
     ps = read_table(spark, root, "gold", "primes_sinistres_annee")
-    write(sp_rapport(ps, cfg.years), "sp_rapport")
+    write(sp_rapport(ps), "sp_rapport")
 
     # 04_exposition_ae.sas
-    segments_df = exposition_segments(
-        base, silver("mortality"), cfg.valuation_date, cfg.first_year, cfg.last_year
-    )
     write(segments_df, "exposition_segments")
     segments = read_table(spark, root, "gold", "exposition_segments")
-    missing_qx = segments.filter(F.col("qx").isNull()).count()
-    if missing_qx:  # SAS: put 'ERROR: no qx for ' sex= age=;
-        raise ValueError(f"{missing_qx} exposure segments have no qx in the mortality table")
     write(exposition_ae(segments), "exposition_ae")
     write(ae_synthese(segments), "ae_synthese")
     ae_total = read_table(spark, root, "gold", "ae_synthese").filter("periode = 'TOTAL'").first()
@@ -66,14 +73,23 @@ def run_gold(spark: SparkSession, cfg: PipelineConfig) -> dict[str, object]:
         "nombre de sinistres": ps_totals["nb_sinistres"],
         "montant des sinistres": ps_totals["sinistres"],
         "segments d'exposition": segments.count(),
-        "exposition (annees)": round(ae_total["exposition"], 3),
-        "deces reels": ae_total["deces_reels"],
-        "deces attendus": round(ae_total["deces_attendus"], 3),
-        "A/E total": round(ae_total["ratio_ae"], 5),
+        # No segment at all -> ae_total is None; no expected death -> ratio is NULL
+        "exposition (annees)": _rounded(ae_total and ae_total["exposition"], 3),
+        "deces reels": ae_total and ae_total["deces_reels"],
+        "deces attendus": _rounded(ae_total and ae_total["deces_attendus"], 3),
+        "A/E total": _rounded(ae_total and ae_total["ratio_ae"], 5),
     }
+
+
+def _rounded(value: float | None, digits: int) -> float | None:
+    """round() that keeps a missing value missing (SAS: '.') instead of raising TypeError."""
+    return None if value is None else round(value, digits)
 
 
 def report_gold(figures: dict[str, object], cfg: PipelineConfig) -> str:
     lines = [f"Gold written to {cfg.lakehouse_dir / 'gold'}. Key figures:"]
-    lines += [f"  {name:<24} {value:>18,}" for name, value in figures.items()]
+    lines += [
+        f"  {name:<24} {'n/a' if value is None else format(value, ','):>18}"
+        for name, value in figures.items()
+    ]
     return "\n".join(lines)

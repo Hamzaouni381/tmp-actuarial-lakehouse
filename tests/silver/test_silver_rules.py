@@ -10,7 +10,9 @@ import pytest
 from pyspark.sql.types import LongType, StructField, StructType
 
 from tmp_lakehouse.bronze.ingest import RAW_COLUMNS, string_schema
-from tmp_lakehouse.silver import schemas
+from tmp_lakehouse.common.config import PipelineConfig
+from tmp_lakehouse.common.tables import overwrite_table
+from tmp_lakehouse.silver import build, schemas
 from tmp_lakehouse.silver.build import (
     VolumeControlError,
     assert_volumes_balance,
@@ -184,6 +186,18 @@ def test_unbalanced_volumes_stop_the_job(spark):
     volumes = spark.createDataFrame([("insured", 10, 1, 8, 1)], schemas.CONTROLE_VOLUMES)
     with pytest.raises(VolumeControlError, match="insured: ecart=1"):
         assert_volumes_balance(volumes)
+
+
+def test_a_failed_volume_control_writes_nothing(spark, bronze, tmp_path, monkeypatch):
+    """The check runs BEFORE the writes: silver is never left with unchecked data."""
+    for name, df in bronze.items():
+        overwrite_table(df, tmp_path, "bronze", name)
+    unbalanced = spark.createDataFrame([("insured", 10, 1, 8, 1)], schemas.CONTROLE_VOLUMES)
+    monkeypatch.setattr(build, "volume_control", lambda *args: unbalanced)
+
+    with pytest.raises(VolumeControlError):
+        build.run_silver(spark, PipelineConfig(lakehouse_dir=tmp_path))
+    assert not (tmp_path / "silver").exists()
 
 
 def test_dedup_keeps_the_first_line_of_the_file(spark):

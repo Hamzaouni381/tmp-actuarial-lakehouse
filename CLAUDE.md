@@ -17,6 +17,7 @@ class that `DeltaTable` needs) · delta-spark 4.1 · Java 17 (inside Docker only
 - Build image (after changing dependencies): `docker compose build`
 - Run tests: `docker compose run --rm spark pytest -v`
 - Run a module: `docker compose run --rm spark python -m tmp_lakehouse.<module>`
+- Run the whole pipeline (raw CSV → bronze → silver → gold): `docker compose run --rm spark python -m tmp_lakehouse.pipeline`
 - Add a dependency: `uv add <pkg>` (dev: `uv add --dev <pkg>`), then rebuild the image
 - Spark never runs on Windows directly: always through Docker.
 

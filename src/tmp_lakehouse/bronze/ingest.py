@@ -73,3 +73,9 @@ def run_bronze(spark: SparkSession, cfg: PipelineConfig) -> dict[str, int]:
         overwrite_table(df, cfg.lakehouse_dir, "bronze", name)
         counts[name] = read_table(spark, cfg.lakehouse_dir, "bronze", name).count()
     return counts
+
+
+def report_bronze(counts: dict[str, int], cfg: PipelineConfig) -> str:
+    lines = [f"Bronze written to {cfg.lakehouse_dir / 'bronze'}:"]
+    lines += [f"  {name:<16} {n:>9,} rows" for name, n in counts.items()]
+    return "\n".join(lines)

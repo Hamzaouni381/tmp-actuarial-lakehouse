@@ -71,3 +71,9 @@ def run_gold(spark: SparkSession, cfg: PipelineConfig) -> dict[str, object]:
         "deces attendus": round(ae_total["deces_attendus"], 3),
         "A/E total": round(ae_total["ratio_ae"], 5),
     }
+
+
+def report_gold(figures: dict[str, object], cfg: PipelineConfig) -> str:
+    lines = [f"Gold written to {cfg.lakehouse_dir / 'gold'}. Key figures:"]
+    lines += [f"  {name:<24} {value:>18,}" for name, value in figures.items()]
+    return "\n".join(lines)

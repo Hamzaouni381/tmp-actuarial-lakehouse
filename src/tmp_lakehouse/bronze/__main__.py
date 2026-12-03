@@ -6,14 +6,11 @@ from tmp_lakehouse.common.config import PipelineConfig
 
 
 def main() -> int:
-    from tmp_lakehouse.bronze.ingest import run_bronze
+    from tmp_lakehouse.bronze.ingest import report_bronze, run_bronze
     from tmp_lakehouse.common.spark import get_spark
 
     cfg = PipelineConfig()
-    counts = run_bronze(get_spark("bronze"), cfg)
-    print(f"\nBronze written to {cfg.lakehouse_dir / 'bronze'}:")
-    for name, n in counts.items():
-        print(f"  {name:<16} {n:>9,} rows")
+    print("\n" + report_bronze(run_bronze(get_spark("bronze"), cfg), cfg))
     return 0
 
 

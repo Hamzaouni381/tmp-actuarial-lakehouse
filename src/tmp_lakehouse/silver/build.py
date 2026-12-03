@@ -166,3 +166,17 @@ def run_silver(spark: SparkSession, cfg: PipelineConfig) -> list[dict]:
     volumes = read_table(spark, root, "silver", "controle_volumes")
     assert_volumes_balance(volumes)
     return [r.asDict() for r in volumes.orderBy("table").collect()]
+
+
+def report_silver(volumes: list[dict], cfg: PipelineConfig) -> str:
+    lines = [
+        f"Silver written to {cfg.lakehouse_dir / 'silver'}. Volume control:",
+        f"  {'table':<10} {'nb_lus':>9} {'nb_rejetes':>11} {'nb_retenus':>11} {'ecart':>6}",
+    ]
+    lines += [
+        f"  {v['table']:<10} {v['nb_lus']:>9,} {v['nb_rejetes']:>11,} "
+        f"{v['nb_retenus']:>11,} {v['ecart']:>6}"
+        for v in volumes
+    ]
+    lines.append(f"  total rejects: {sum(v['nb_rejetes'] for v in volumes):,}")
+    return "\n".join(lines)

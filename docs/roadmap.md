@@ -41,7 +41,7 @@ Données : `insured`, `policies`, `premiums`, `claims`, `mortality_table`.
 | 2. SAS legacy ✅ | DATA step, PROC SQL, MERGE, RETAIN, PROC TRANSPOSE ; 4 programmes exécutés sur ODA (0 erreur, A/E = 0,786) | Programmes + sorties de référence + `docs/sas_logic.md` |
 | 3. Migration PySpark ✅ | Medallion, window functions, pivot, Delta MERGE ; table gold S/P en **Spark SQL** ; skill `/migrate-sas` ; totaux identiques à SAS (5 841 contrats, A/E = 0,7861), 100 % des défauts injectés traités | Pipeline local (`python -m tmp_lakehouse.pipeline`) + 71 tests |
 | 4. Non-régression ✅ | Comparateur Spark natif (façon datacompy, sans dépendance), tolérances, dates SAS (jours depuis 1960, négatives avant 1960) ; 8 tables, **0 écart** | `python -m tmp_lakehouse.quality` + tables `quality/` + 81 tests |
-| 5. Databricks | Unity Catalog, Volumes, Asset Bundle, Job multi-tâches ; exercice worktree | Job déployé et exécuté |
+| 5. Databricks ✅ | Unity Catalog (5 schémas), Volume, Asset Bundle, Job serverless 8 tâches (bronze ∥ → silver → gold → non-régression), wheel sans pyspark ; exercice worktree reporté | Job déployé et exécuté : tout vert, **0 écart** avec SAS sur Databricks |
 | 6. Vitrine | CI, README bilingue, ADRs, ligne de CV | Repo public prêt |
 
 ## Règles de travail
@@ -52,5 +52,6 @@ Données : `insured`, `policies`, `premiums`, `claims`, `mortality_table`.
 
 ## Points ouverts
 - Le hook PreToolUse affiche un avertissement Python (« Could not find platform independent libraries »). Il fonctionne quand même ; à corriger.
-- PySpark est figé en 4.1.1 : delta-spark 4.1 ne fonctionne plus avec 4.1.4 (classe `IgnoreCachedData` supprimée). À revoir en phase 5, selon la version de Spark du serverless Databricks (delta-spark 4.4 accepte jusqu'à 4.2.0).
+- PySpark est figé en 4.1.1 **en local seulement** (groupe uv `spark`) : delta-spark 4.1 ne fonctionne plus avec 4.1.4. Sur Databricks, le wheel n'embarque pas pyspark (environnement serverless 4).
+- Le hook `guard_protected.py` bloque aussi les commandes qui **lisent** `data/raw/` (copie vers le Volume) : n'interdire que les écritures vers ces dossiers.
 - Le hook de formatage (ruff `--fix`) supprime un import ajouté **avant** son utilisation : ajouter l'utilisation d'abord, l'import ensuite.

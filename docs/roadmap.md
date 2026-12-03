@@ -39,7 +39,7 @@ Données : `insured`, `policies`, `premiums`, `claims`, `mortality_table`.
 | 0. Fondations ✅ | Git, uv, Docker, premier test Delta, permissions + hooks Claude Code, CLAUDE.md | `pytest` vert dans Docker |
 | 1. Données synthétiques ✅ | Générateur PySpark (hasard par hash, broadcast join, window), seed, ~2 % de défauts + manifeste, table INSEE DEC6 2023-2025 | 5 CSV + tests d'invariants |
 | 2. SAS legacy ✅ | DATA step, PROC SQL, MERGE, RETAIN, PROC TRANSPOSE ; 4 programmes exécutés sur ODA (0 erreur, A/E = 0,786) | Programmes + sorties de référence + `docs/sas_logic.md` |
-| 3. Migration PySpark | Medallion, window functions, pivot, Delta MERGE ; au moins une table gold en **Spark SQL** ; skill `/migrate-sas` | Pipeline local + tests unitaires |
+| 3. Migration PySpark ✅ | Medallion, window functions, pivot, Delta MERGE ; table gold S/P en **Spark SQL** ; skill `/migrate-sas` ; totaux identiques à SAS (5 841 contrats, A/E = 0,7861), 100 % des défauts injectés traités | Pipeline local (`python -m tmp_lakehouse.pipeline`) + 71 tests |
 | 4. Non-régression | datacompy, tolérances, dates SAS (jours depuis 1960) | Rapport d'écarts : 0 écart inexpliqué |
 | 5. Databricks | Unity Catalog, Volumes, Asset Bundle, Job multi-tâches ; exercice worktree | Job déployé et exécuté |
 | 6. Vitrine | CI, README bilingue, ADRs, ligne de CV | Repo public prêt |
@@ -52,3 +52,5 @@ Données : `insured`, `policies`, `premiums`, `claims`, `mortality_table`.
 
 ## Points ouverts
 - Le hook PreToolUse affiche un avertissement Python (« Could not find platform independent libraries »). Il fonctionne quand même ; à corriger.
+- PySpark est figé en 4.1.1 : delta-spark 4.1 ne fonctionne plus avec 4.1.4 (classe `IgnoreCachedData` supprimée). À revoir en phase 5, selon la version de Spark du serverless Databricks (delta-spark 4.4 accepte jusqu'à 4.2.0).
+- Le hook de formatage (ruff `--fix`) supprime un import ajouté **avant** son utilisation : ajouter l'utilisation d'abord, l'import ensuite.

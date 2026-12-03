@@ -31,3 +31,7 @@ derby.log
 .DS_Store
 Thumbs.db
 .vscode/
+
+# --- Build / Databricks bundle state ---
+dist/
+.databricks/

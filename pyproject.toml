@@ -4,24 +4,31 @@ version = "0.1.0"
 description = "Actuarial data pipeline (Temporary Death insurance): SAS legacy migrated to PySpark/Delta on Databricks"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = [
-    "delta-spark==4.1.*",
-    "pyspark==4.1.1",
-]
+# No runtime dependency on purpose: on Databricks, Spark and Delta are provided by the
+# platform, and installing pyspark from the wheel would REPLACE the platform's Spark.
+dependencies = []
 
 [project.scripts]
-tmp-lakehouse = "tmp_lakehouse:main"
+tmp-lakehouse = "tmp_lakehouse.cli:main"  # entry point of the Databricks Job tasks
 
 [build-system]
 requires = ["uv_build>=0.13.10,<0.14.0"]
 build-backend = "uv_build"
 
 [dependency-groups]
+# Local Spark only (Docker). pyspark pinned to 4.1.1: delta-spark 4.1 breaks on 4.1.4.
+spark = [
+    "delta-spark==4.1.*",
+    "pyspark==4.1.1",
+]
 dev = [
     "chispa>=0.12.0",
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+
+[tool.uv]
+default-groups = ["spark", "dev"]  # `uv sync` (Docker) installs local Spark + dev tools
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

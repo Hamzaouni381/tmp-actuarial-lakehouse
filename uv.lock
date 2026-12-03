@@ -169,10 +169,7 @@ wheels = [
 name = "tmp-lakehouse"
 version = "0.1.0"
 source = { editable = "." }
-dependencies = [
-    { name = "delta-spark" },
-    { name = "pyspark" },
-]
+default-groups = ["dev", "spark"]
 
 [package.dev-dependencies]
 dev = [
@@ -180,18 +177,22 @@ dev = [
     { name = "pytest" },
     { name = "ruff" },
 ]
+spark = [
+    { name = "delta-spark" },
+    { name = "pyspark" },
+]
 
 [package.metadata]
-requires-dist = [
-    { name = "delta-spark", specifier = "==4.1.*" },
-    { name = "pyspark", specifier = "==4.1.1" },
-]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "chispa", specifier = ">=0.12.0" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "ruff", specifier = ">=0.17.6" },
+]
+spark = [
+    { name = "delta-spark", specifier = "==4.1.*" },
+    { name = "pyspark", specifier = "==4.1.1" },
 ]
 
 [[package]]
